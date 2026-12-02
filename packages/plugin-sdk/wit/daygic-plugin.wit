@@ -82,6 +82,23 @@ interface host {
     log: func(level: log-level, message: string);
 }
 
+/// Encrypted connections the host opens and checks (ADR 0037 in daygic). Only the `host:port`
+/// pairs in the manifest's `sockets` are allowed; the host checks each server certificate
+/// against the system's trusted roots, so a plugin carries no TLS code of its own.
+interface tls {
+    /// A TLS connection to a server whose certificate the host checked.
+    resource connection {
+        /// Sends bytes.
+        write: func(data: list<u8>) -> result<_, string>;
+        /// Reads at most `max` bytes, waiting for some. An empty list means the server closed
+        /// the connection.
+        read: func(max: u32) -> result<list<u8>, string>;
+    }
+
+    /// Opens a TLS connection to `host:port` (TLS from the start, as on IMAP port 993).
+    connect: func(host: string, port: u16) -> result<connection, string>;
+}
+
 /// What the plugin gives the host.
 interface plugin {
     use types.{action-request, executed, action-error, action-preview};
@@ -111,5 +128,6 @@ interface plugin {
 
 world daygic-plugin {
     import host;
+    import tls;
     export plugin;
 }
