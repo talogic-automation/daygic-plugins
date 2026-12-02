@@ -2,6 +2,8 @@
 
 The Rust guest crate for daygic plugins (ADR 0022 in daygic).
 
+`wit/daygic-plugin.wit` is the WIT world `daygic:plugin`: the calls between daygic and a plugin. Plugins in other languages use this file directly.
+
 1. Make a library crate and add `daygic-plugin-sdk`.
 2. Implement `daygic_plugin_sdk::world::Guest` on a struct.
 3. Call `daygic_plugin_sdk::world::export_plugin!(MyPlugin);` once, in `lib.rs`.
