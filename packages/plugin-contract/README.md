@@ -7,6 +7,6 @@ The contract between daygic and its plugins (ADR 0037 in daygic).
 - `schemas/plugin-manifest.schema.json`: the `plugin.json` of each package.
 - `schemas/channel-index.schema.json`: the `index.json` of a channel. The talogic channel is `channel/index.json` at the root of this repository.
 
-The Rust types in `src/` are generated from the schemas with `typify`. Change a schema, never a generated type. The types do not check every rule of a schema, so the `validate` feature (on by default) adds `validate_manifest` and `validate_channel_index`, which check the JSON against the schema itself.
+The Rust types in `src/` are generated from the schemas with `typify`. Change a schema, never a generated type. The types do not check every rule of a schema, so the `validate` feature (on by default) adds `validate_manifest` and `validate_channel_index`, which check the JSON against the schema itself, and the `signature` module: `verify_signed_index` and `verify_package`, the checks daygic runs before it trusts a channel or installs a plugin.
 
 A change that breaks old payloads gets a new `x-daygic.version` in the schema. A change that breaks the WIT world gets a new major version of `daygic:plugin`.

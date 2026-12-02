@@ -472,11 +472,15 @@ dependencies = [
 name = "daygic-plugin-contract"
 version = "0.0.0"
 dependencies = [
+ "base64",
+ "ed25519-dalek",
  "jsonschema 0.64.0",
  "regress",
  "serde",
  "serde_json",
+ "sha2",
  "typify",
+ "zip",
 ]
 
 [[package]]
