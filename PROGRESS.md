@@ -9,6 +9,8 @@
 - 2026-12-02 Sign-in for any platform: auth kinds `none`, `oauth2-pkce` (preset or own URLs and client), `api-key`, `basic`; `inject` for the header; `expose_to_plugin` and `host.credential()` for IMAP and request signing; `validate_manifest` checks `plugin.json` against its schema.
 - 2026-12-02 The talogic channel: `channel/index.json` lists Google Tasks (not released yet: no package), checked by `validate_channel_index` and against each plugin's `plugin.json`. daygic reads it from `https://raw.githubusercontent.com/talogic-automation/daygic-plugins/main/channel/index.json`.
 
+- 2026-12-02 First crates.io release prepared: MIT licence file, repository metadata, and `smith ci pack` fixed (the app's path dependencies carried a version, which broke `cargo package` when smith packed both crates at once). `CARGO_REGISTRY_TOKEN` is a repository secret.
+
 ## Remaining
 
 - daygic: the wasm runtime and the plugin host (ADR 0037, migration step 1), then load this component in place of the native Google Tasks slice.
@@ -23,4 +25,5 @@
 - A plugin's logic takes `&impl HttpSend`; only the handler calls the host (`settings_json`), so native tests run without daygic.
 - One sign-in engine in the host, described by the manifest; no connector per platform. A plugin reads a credential only with `expose_to_plugin`, and the install screen warns about it.
 - typify types do not check every schema rule (`minItems`), so the host and the channel tool run `validate_manifest`. Plugins build the contract without the `validate` feature.
+- The contract and the SDK are published on crates.io from `main` by `smith ci release`. Apps never carry a `version` on their path dependencies.
 - `wit-bindgen` and `waki` need no `cargo-component` and no WASI WIT files in the repository.
