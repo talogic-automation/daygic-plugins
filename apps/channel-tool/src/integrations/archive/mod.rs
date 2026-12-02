@@ -2,4 +2,6 @@
 
 mod zip_archive_client;
 
-pub use zip_archive_client::{read_entries, write_entries};
+#[cfg(test)]
+pub use zip_archive_client::read_entries;
+pub use zip_archive_client::write_entries;

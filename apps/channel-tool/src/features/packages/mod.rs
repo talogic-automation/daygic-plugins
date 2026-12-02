@@ -2,7 +2,6 @@
 
 mod pack_handler;
 mod pack_plugin_use_case;
-mod package_digest_algorithm;
 mod verify_package_use_case;
 
 pub use pack_handler::run_pack;
