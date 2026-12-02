@@ -114,6 +114,39 @@
           "package": null
         }
       ]
+    },
+    {
+      "id": "google-drive",
+      "name": "Google Drive",
+      "publisher": "talogic",
+      "description": "Finds and reads your Drive files when you ask, keeping nothing. Saves notes from your day, and changes, moves, shares or bins files only after you approve each one, with a clear preview and an undo. It never deletes a file.",
+      "homepage": "https://github.com/talogic-automation/daygic-plugins/tree/main/apps/google-drive",
+      "versions": [
+        {
+          "version": "0.0.0",
+          "api": "daygic:plugin@0.1.0",
+          "capabilities": [
+            "drive.search",
+            "drive.read",
+            "drive.file.create",
+            "drive.file.update",
+            "drive.file.move",
+            "drive.file.share",
+            "drive.file.trash",
+            "google-drive.history.read"
+          ],
+          "network_hosts": [
+            "www.googleapis.com"
+          ],
+          "sockets": [],
+          "auth_kind": "oauth2-pkce",
+          "scopes": [
+            "https://www.googleapis.com/auth/drive"
+          ],
+          "expose_credential": false,
+          "package": null
+        }
+      ]
     }
   ]
 }

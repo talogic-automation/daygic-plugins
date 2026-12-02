@@ -1,0 +1,64 @@
+{
+  "id": "google-drive",
+  "name": "Google Drive",
+  "version": "0.0.0",
+  "publisher": "talogic",
+  "api": "daygic:plugin@0.1.0",
+  "capabilities": [
+    "drive.search",
+    "drive.read",
+    "drive.file.create",
+    "drive.file.update",
+    "drive.file.move",
+    "drive.file.share",
+    "drive.file.trash",
+    "google-drive.history.read"
+  ],
+  "own_capabilities": {
+    "google-drive.history.read": {
+      "kind": "query",
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pageToken": { "type": "string" },
+          "before": { "type": "string", "description": "Only files changed before this time (RFC 3339)." },
+          "size": { "type": "integer", "minimum": 1, "maximum": 100 }
+        }
+      },
+      "answer_schema": {
+        "type": "object",
+        "required": ["files"],
+        "properties": {
+          "files": { "type": "array", "items": { "type": "object" } },
+          "nextPageToken": { "type": ["string", "null"] }
+        }
+      }
+    }
+  },
+  "auth": {
+    "kind": "oauth2-pkce",
+    "preset": "google",
+    "scopes": ["https://www.googleapis.com/auth/drive"],
+    "inject": {
+      "hosts": ["www.googleapis.com"],
+      "header": "Authorization",
+      "format": "Bearer {token}"
+    }
+  },
+  "network_hosts": ["www.googleapis.com"],
+  "sockets": [],
+  "settings_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "folder": {
+        "type": "string",
+        "title": "Folder",
+        "description": "The folder at the top of your Drive where new files go.",
+        "default": "daygic"
+      }
+    }
+  },
+  "writes_to_others": ["drive.file.share"]
+}
