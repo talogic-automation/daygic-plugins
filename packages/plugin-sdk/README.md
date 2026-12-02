@@ -2,10 +2,12 @@
 
 The Rust guest crate for daygic plugins (ADR 0022 in daygic).
 
-1. Make a `cdylib` crate and add `daygic-plugin-sdk`.
+`wit/daygic-plugin.wit` is the WIT world `daygic:plugin`: the calls between daygic and a plugin. Plugins in other languages use this file directly.
+
+1. Make a library crate and add `daygic-plugin-sdk`.
 2. Implement `daygic_plugin_sdk::world::Guest` on a struct.
 3. Call `daygic_plugin_sdk::world::export_plugin!(MyPlugin);` once, in `lib.rs`.
-4. Build with `cargo build --target wasm32-wasip2 --release`. The result is a WebAssembly component.
+4. Build with `cargo rustc --lib --crate-type cdylib --target wasm32-wasip2 --release`. The result is a WebAssembly component. Keep the crate a plain library natively: a native `cdylib` exports the WIT names, which the Linux linker refuses.
 
 Send HTTP with `daygic_plugin_sdk::http::WasiHttp`, and read replies with `read_reply`. The host adds the sign-in header, so a plugin never holds a token.
 

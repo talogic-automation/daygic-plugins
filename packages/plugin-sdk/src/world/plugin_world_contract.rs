@@ -1,7 +1,7 @@
-//! The Rust bindings generated from `daygic-plugin-contract/wit/daygic-plugin.wit`.
+//! The Rust bindings generated from `wit/daygic-plugin.wit` of this crate.
 
 wit_bindgen::generate!({
-    path: "../plugin-contract/wit",
+    path: "wit",
     world: "daygic-plugin",
     additional_derives: [PartialEq, Eq],
     pub_export_macro: true,

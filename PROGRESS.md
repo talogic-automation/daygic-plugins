@@ -3,8 +3,8 @@
 ## Done
 
 - 2026-12-02 Workspace (smith, Rust 1.99.1 with `wasm32-wasip2`, vertical slices, GitHub CI).
-- 2026-12-02 `packages/plugin-contract`: the WIT world `daygic:plugin@0.1.0`, the JSON Schemas of `tasks.create`, `tasks.complete` and `plugin.json`, and the Rust types generated from them with typify.
-- 2026-12-02 `packages/plugin-sdk`: the WIT bindings, `world::export_plugin!`, HTTP through the host (`WasiHttp`, `read_reply`), and `testing::FakeHttp` for native tests.
+- 2026-12-02 `packages/plugin-contract`: the JSON Schemas of `tasks.create`, `tasks.complete` and `plugin.json`, and the Rust types generated from them with typify.
+- 2026-12-02 `packages/plugin-sdk`: the WIT world `daygic:plugin@0.1.0` (`wit/`, in the SDK so the crate can be published), its bindings, `world::export_plugin!`, HTTP through the host (`WasiHttp`, `read_reply`), and `testing::FakeHttp` for native tests.
 - 2026-12-02 `apps/google-tasks`: the Google Tasks plugin moved from daygic (`apps/desktop/src-tauri/src/features/google_tasks`) as a WebAssembly component (`smith run build-component -p google-tasks`). Create with the idempotency marker, complete, undo, preview, and `google-tasks.lists.read` for the default list setting.
 - 2026-12-02 Sign-in for any platform: auth kinds `none`, `oauth2-pkce` (preset or own URLs and client), `api-key`, `basic`; `inject` for the header; `expose_to_plugin` and `host.credential()` for IMAP and request signing; `validate_manifest` checks `plugin.json` against its schema.
 
