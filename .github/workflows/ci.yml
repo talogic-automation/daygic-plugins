@@ -58,7 +58,7 @@ jobs:
       - name: Install smith
         run: sh tools/smith/install.sh "$SMITH_VERSION"
         env:
-          SMITH_VERSION: 3.11.1
+          SMITH_VERSION: 3.12.1
           GITHUB_TOKEN: ${{ github.token }}
       # smith:slot before-setup
       # smith:slot-end before-setup
@@ -69,11 +69,21 @@ jobs:
       - name: Audit
         run: smith ci audit
         env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_ENDPOINT_URL_S3: ${{ secrets.AWS_ENDPOINT_URL_S3 }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
+          SMITH_CACHE_KEY: ${{ secrets.SMITH_CACHE_KEY }}
       - name: Verify
         run: smith ci verify
         env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_ENDPOINT_URL_S3: ${{ secrets.AWS_ENDPOINT_URL_S3 }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
+          SMITH_CACHE_KEY: ${{ secrets.SMITH_CACHE_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
       # smith:slot after-verify
       # smith:slot-end after-verify
@@ -86,7 +96,12 @@ jobs:
         if: github.event_name == 'push' && github.ref_name == 'main'
         run: smith ci pack
         env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_ENDPOINT_URL_S3: ${{ secrets.AWS_ENDPOINT_URL_S3 }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
+          SMITH_CACHE_KEY: ${{ secrets.SMITH_CACHE_KEY }}
       - name: Keep the packed apps (dist/drop as artifact drop)
         uses: actions/upload-artifact@v7
         if: github.event_name == 'push' && github.ref_name == 'main'
@@ -100,9 +115,14 @@ jobs:
         if: github.event_name == 'push' && github.ref_name == 'main'
         run: smith ci release
         env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_ENDPOINT_URL_S3: ${{ secrets.AWS_ENDPOINT_URL_S3 }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
           CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SMITH_CACHE_KEY: ${{ secrets.SMITH_CACHE_KEY }}
       - name: Attest build provenance
         if: github.event_name == 'push' && github.ref_name == 'main' && hashFiles('dist/release/**') != ''
         uses: actions/attest-build-provenance@v3
@@ -131,7 +151,7 @@ jobs:
         shell: bash
         run: sh tools/smith/install.sh "$SMITH_VERSION"
         env:
-          SMITH_VERSION: 3.11.1
+          SMITH_VERSION: 3.12.1
           GITHUB_TOKEN: ${{ github.token }}
       - name: Setup
         run: smith ci setup --assets
@@ -144,4 +164,9 @@ jobs:
           ASSETS_SOURCE: ${{ inputs.assets_source }}
           SMITH_PLATFORM: ${{ matrix.platform }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_ENDPOINT_URL_S3: ${{ secrets.AWS_ENDPOINT_URL_S3 }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
+          SMITH_CACHE_KEY: ${{ secrets.SMITH_CACHE_KEY }}
