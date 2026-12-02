@@ -27,7 +27,11 @@ impl HttpSend for WasiHttp {
         let mut builder = Client::new()
             .request(method, &request.url)
             .connect_timeout(CONNECT_TIMEOUT);
-        if let Some(body) = &request.body {
+        if let Some(text) = &request.text {
+            builder = builder
+                .header("Content-Type", text.content_type.as_str())
+                .body(text.text.as_bytes().to_vec());
+        } else if let Some(body) = &request.body {
             builder = builder.json(body);
         }
         let response = builder.send().map_err(|_| ActionError::Offline)?;
@@ -36,6 +40,7 @@ impl HttpSend for WasiHttp {
         Ok(HttpReply {
             status,
             body: serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+            text: String::from_utf8_lossy(&bytes).into_owned(),
         })
     }
 }
