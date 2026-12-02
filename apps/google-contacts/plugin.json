@@ -1,0 +1,36 @@
+{
+  "id": "google-contacts",
+  "name": "Google Contacts",
+  "version": "0.0.0",
+  "publisher": "talogic",
+  "api": "daygic:plugin@0.1.0",
+  "capabilities": ["contacts.lookup", "contacts.create"],
+  "auth": {
+    "kind": "oauth2-pkce",
+    "preset": "google",
+    "scopes": ["https://www.googleapis.com/auth/contacts.readonly"],
+    "optional_scopes": [
+      { "setting": "addContacts", "scopes": ["https://www.googleapis.com/auth/contacts"] }
+    ],
+    "inject": {
+      "hosts": ["people.googleapis.com"],
+      "header": "Authorization",
+      "format": "Bearer {token}"
+    }
+  },
+  "network_hosts": ["people.googleapis.com"],
+  "sockets": [],
+  "settings_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "addContacts": {
+        "type": "boolean",
+        "title": "Add contacts",
+        "description": "Let daygic add contacts, after you approve each one. Turning it on asks Google for permission to change your contacts.",
+        "default": false
+      }
+    }
+  },
+  "writes_to_others": []
+}

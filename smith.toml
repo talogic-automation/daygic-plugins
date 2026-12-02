@@ -83,3 +83,7 @@ verify = true
 [projects.gmail-drafts.tasks.build-component]
 command = ["cargo", "rustc", "-p", "daygic-gmail-drafts", "--lib", "--crate-type", "cdylib", "--target", "wasm32-wasip2", "--release"]
 verify = true
+
+[projects.google-contacts.tasks.build-component]
+command = ["cargo", "rustc", "-p", "daygic-google-contacts", "--lib", "--crate-type", "cdylib", "--target", "wasm32-wasip2", "--release"]
+verify = true

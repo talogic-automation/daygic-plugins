@@ -163,6 +163,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "daygic-google-contacts"
+version = "0.0.0"
+dependencies = [
+ "daygic-plugin-contract",
+ "daygic-plugin-sdk",
+ "serde",
+ "serde_json",
+ "urlencoding",
+]
+
+[[package]]
 name = "daygic-google-tasks"
 version = "0.0.0"
 dependencies = [

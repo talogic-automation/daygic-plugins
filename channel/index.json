@@ -86,6 +86,34 @@
           "package": null
         }
       ]
+    },
+    {
+      "id": "google-contacts",
+      "name": "Google Contacts",
+      "publisher": "talogic",
+      "description": "Finds people in your Google Contacts when you address an email or invite a guest, showing every match for you to choose. If you turn it on, it also adds contacts after you approve each one.",
+      "homepage": "https://github.com/talogic-automation/daygic-plugins/tree/main/apps/google-contacts",
+      "versions": [
+        {
+          "version": "0.0.0",
+          "api": "daygic:plugin@0.1.0",
+          "capabilities": [
+            "contacts.lookup",
+            "contacts.create"
+          ],
+          "network_hosts": [
+            "people.googleapis.com"
+          ],
+          "sockets": [],
+          "auth_kind": "oauth2-pkce",
+          "scopes": [
+            "https://www.googleapis.com/auth/contacts.readonly",
+            "https://www.googleapis.com/auth/contacts"
+          ],
+          "expose_credential": false,
+          "package": null
+        }
+      ]
     }
   ]
 }
