@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talogic-automation.github.io/daygic-plugins/schemas/capabilities/drive.file.update.schema.json",
+  "title": "DriveFileUpdate",
+  "description": "Change the text of a text file. Undo puts back the revision from before.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fileId",
+    "content"
+  ],
+  "properties": {
+    "fileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "title": "File",
+      "description": "The Drive file id."
+    },
+    "content": {
+      "type": "string",
+      "maxLength": 1000000,
+      "title": "New text"
+    }
+  },
+  "x-daygic": {
+    "kind": "action",
+    "version": 1,
+    "writes_to_others": false
+  }
+}

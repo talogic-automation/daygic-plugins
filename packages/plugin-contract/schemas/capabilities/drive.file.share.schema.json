@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talogic-automation.github.io/daygic-plugins/schemas/capabilities/drive.file.share.schema.json",
+  "title": "DriveFileShare",
+  "description": "Share a file with someone. No email is sent. Undo takes the share back.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fileId"
+  ],
+  "properties": {
+    "fileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "title": "File",
+      "description": "The Drive file id."
+    },
+    "email": {
+      "type": "string",
+      "maxLength": 320,
+      "format": "email",
+      "title": "With",
+      "description": "Only from the vault or the person's own edit. A share with none waits in the Outbox."
+    },
+    "role": {
+      "enum": [
+        "reader",
+        "commenter",
+        "writer"
+      ],
+      "default": "reader",
+      "title": "Role"
+    }
+  },
+  "x-daygic": {
+    "kind": "action",
+    "version": 1,
+    "writes_to_others": true
+  }
+}

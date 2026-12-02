@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talogic-automation.github.io/daygic-plugins/schemas/capabilities/drive.file.move.schema.json",
+  "title": "DriveFileMove",
+  "description": "Move a file to another folder. Undo moves it back.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fileId",
+    "toFolderId"
+  ],
+  "properties": {
+    "fileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "title": "File",
+      "description": "The Drive file id."
+    },
+    "toFolderId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "title": "To folder"
+    }
+  },
+  "x-daygic": {
+    "kind": "action",
+    "version": 1,
+    "writes_to_others": false
+  }
+}

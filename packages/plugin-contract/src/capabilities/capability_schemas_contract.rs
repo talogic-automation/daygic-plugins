@@ -1,7 +1,7 @@
 //! The JSON Schema of each standard capability, as the host and the night run read it.
 
 /// Every standard capability and its JSON Schema, as `(name, schema)`.
-pub const STANDARD_CAPABILITIES: [(&str, &str); 7] = [
+pub const STANDARD_CAPABILITIES: [(&str, &str); 14] = [
     (
         "tasks.create",
         include_str!("../../schemas/capabilities/tasks.create.schema.json"),
@@ -29,6 +29,34 @@ pub const STANDARD_CAPABILITIES: [(&str, &str); 7] = [
     (
         "contacts.create",
         include_str!("../../schemas/capabilities/contacts.create.schema.json"),
+    ),
+    (
+        "drive.search",
+        include_str!("../../schemas/capabilities/drive.search.schema.json"),
+    ),
+    (
+        "drive.read",
+        include_str!("../../schemas/capabilities/drive.read.schema.json"),
+    ),
+    (
+        "drive.file.create",
+        include_str!("../../schemas/capabilities/drive.file.create.schema.json"),
+    ),
+    (
+        "drive.file.update",
+        include_str!("../../schemas/capabilities/drive.file.update.schema.json"),
+    ),
+    (
+        "drive.file.move",
+        include_str!("../../schemas/capabilities/drive.file.move.schema.json"),
+    ),
+    (
+        "drive.file.share",
+        include_str!("../../schemas/capabilities/drive.file.share.schema.json"),
+    ),
+    (
+        "drive.file.trash",
+        include_str!("../../schemas/capabilities/drive.file.trash.schema.json"),
     ),
 ];
 

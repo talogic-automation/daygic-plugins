@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talogic-automation.github.io/daygic-plugins/schemas/capabilities/drive.file.create.schema.json",
+  "title": "DriveFileCreate",
+  "description": "Save a new text file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "content"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "title": "File name"
+    },
+    "content": {
+      "type": "string",
+      "maxLength": 1000000,
+      "title": "Text"
+    },
+    "folder": {
+      "type": "string",
+      "maxLength": 255,
+      "title": "Folder",
+      "description": "A folder at the top of the Drive. Without it, the plugin's folder (\"daygic\" by default)."
+    }
+  },
+  "x-daygic": {
+    "kind": "action",
+    "version": 1,
+    "writes_to_others": false
+  }
+}
