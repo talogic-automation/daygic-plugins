@@ -87,3 +87,7 @@ verify = true
 [projects.google-contacts.tasks.build-component]
 command = ["cargo", "rustc", "-p", "daygic-google-contacts", "--lib", "--crate-type", "cdylib", "--target", "wasm32-wasip2", "--release"]
 verify = true
+
+[projects.google-drive.tasks.build-component]
+command = ["cargo", "rustc", "-p", "daygic-google-drive", "--lib", "--crate-type", "cdylib", "--target", "wasm32-wasip2", "--release"]
+verify = true

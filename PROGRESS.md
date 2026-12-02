@@ -17,12 +17,14 @@
 
 - 2026-12-02 `apps/google-contacts`: Google Contacts as a component. The query `contacts.lookup` (every match, none picked, nothing kept) with `contacts.readonly`; `contacts.create` only when the setting `addContacts` is on, whose write scope the manifest declares in the new `optional_scopes`. The key in the contact's client data and the plugin's host store; undo deletes. Schemas for both; the channel lists it.
 
+- 2026-12-02 `apps/google-drive`: Google Drive as a component. The queries `drive.search` and `drive.read` (nothing kept) and the own query `google-drive.history.read` for daygic's Read my history; the actions create (key in `appProperties`, multipart upload), update (text files only; line diff in the preview; undo puts back the revision), move (from and to), share (no email; undo takes it back) and trash (restorable). Never delete. The SDK now sends text bodies and reads text replies (`TextBody`, `read_text_reply`).
+
 ## Remaining
 
 - daygic: the wasm runtime and the plugin host (ADR 0037, migration step 1), then load this component in place of the native Google Tasks slice.
 - The tests of sign-in, token refresh and revoke stay in daygic: the host owns them now.
 - Channel tool (`apps/channel-tool`): keygen, pack, index, verify. It fills each version's `package` and signs `index.json` (`index.json.sig`); Ed saves the private key as the `CHANNEL_SIGNING_KEY` secret. Until then the index is not signed, and daygic only lists from it.
-- Move Google Contacts, Google Drive and the email account plugin, one PR each. The email account plugin needs sockets in the WIT world first.
+- Move the email account plugin. It needs sockets in the WIT world first.
 
 ## Key decisions
 
