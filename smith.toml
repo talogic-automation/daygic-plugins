@@ -134,3 +134,6 @@ platforms = ["linux-x64"]
 build = "smith run build-component -p email-account && cargo run -q -p daygic-channel-tool -- pack apps/email-account --out dist/plugins"
 assets = ["dist/plugins/email-account-*.daygic-plugin"]
 platforms = ["linux-x64"]
+
+[cache]
+remote = "s3://smith-cache/daygic-plugins"
