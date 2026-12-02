@@ -1,7 +1,7 @@
 //! The JSON Schema of each standard capability, as the host and the night run read it.
 
 /// Every standard capability and its JSON Schema, as `(name, schema)`.
-pub const STANDARD_CAPABILITIES: [(&str, &str); 2] = [
+pub const STANDARD_CAPABILITIES: [(&str, &str); 4] = [
     (
         "tasks.create",
         include_str!("../../schemas/capabilities/tasks.create.schema.json"),
@@ -9,6 +9,14 @@ pub const STANDARD_CAPABILITIES: [(&str, &str); 2] = [
     (
         "tasks.complete",
         include_str!("../../schemas/capabilities/tasks.complete.schema.json"),
+    ),
+    (
+        "calendar.event.create",
+        include_str!("../../schemas/capabilities/calendar.event.create.schema.json"),
+    ),
+    (
+        "calendar.freebusy.read",
+        include_str!("../../schemas/capabilities/calendar.freebusy.read.schema.json"),
     ),
 ];
 

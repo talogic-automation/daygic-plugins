@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talogic-automation.github.io/daygic-plugins/schemas/capabilities/calendar.event.create.schema.json",
+  "title": "CalendarEventCreate",
+  "description": "Add an event to a calendar. No invitation is ever sent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "start"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "maxLength": 1024, "title": "Title" },
+    "start": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?$",
+      "title": "Start",
+      "description": "Local date and time in the host's time zone: YYYY-MM-DDTHH:MM."
+    },
+    "end": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?$",
+      "title": "End",
+      "description": "Local date and time. Without it, start plus durationMinutes."
+    },
+    "durationMinutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1440,
+      "title": "Duration in minutes",
+      "description": "Used when there is no end. Default 60."
+    },
+    "notes": { "type": "string", "maxLength": 8192, "title": "Notes" },
+    "location": { "type": "string", "maxLength": 1024, "title": "Location" },
+    "guests": {
+      "type": "array",
+      "items": { "type": "string", "format": "email" },
+      "title": "Guests",
+      "description": "Only the person adds guests, in the Outbox edit. They get no invitation."
+    },
+    "calendarId": {
+      "type": "string",
+      "title": "Calendar",
+      "description": "The calendar in the other app. Without it, the plugin's default calendar."
+    }
+  },
+  "x-daygic": { "kind": "action", "version": 1, "writes_to_others": true }
+}
