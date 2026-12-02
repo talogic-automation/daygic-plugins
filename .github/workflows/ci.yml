@@ -38,7 +38,7 @@ jobs:
       - name: Install smith
         run: sh tools/smith/install.sh "$SMITH_VERSION"
         env:
-          SMITH_VERSION: 3.10.0
+          SMITH_VERSION: 3.11.1
           GITHUB_TOKEN: ${{ github.token }}
       # smith:slot before-setup
       # smith:slot-end before-setup
