@@ -1,0 +1,22 @@
+{
+  "id": "gmail-drafts",
+  "name": "Gmail drafts",
+  "version": "0.0.0",
+  "publisher": "talogic",
+  "api": "daygic:plugin@0.1.0",
+  "capabilities": ["email.draft.create"],
+  "auth": {
+    "kind": "oauth2-pkce",
+    "preset": "google",
+    "scopes": ["https://www.googleapis.com/auth/gmail.compose"],
+    "inject": {
+      "hosts": ["gmail.googleapis.com"],
+      "header": "Authorization",
+      "format": "Bearer {token}"
+    }
+  },
+  "network_hosts": ["gmail.googleapis.com"],
+  "sockets": [],
+  "settings_schema": { "type": "object", "additionalProperties": false, "properties": {} },
+  "writes_to_others": ["email.draft.create"]
+}

@@ -13,12 +13,14 @@
 
 - 2026-12-02 `apps/google-calendar`: Google Calendar as a component. `calendar.event.create` (key in the private properties, `sendUpdates=none`, guests only from the Outbox edit, preview with a clash warning) and the query `calendar.freebusy.read`. The host gives the time zone (`host.time-zone()`); the plugin converts with chrono-tz. Schemas for both capabilities; the channel lists it.
 
+- 2026-12-02 `apps/gmail-drafts`: Gmail drafts as a component. `email.draft.create` with the compose scope only: plain UTF-8 RFC 2822, no header injection, the key in `X-Daygic-Key`, the key-to-draft map in the plugin's own host store (`kv-get`/`kv-set`) plus a check of the newest 10 drafts; undo deletes (a gone draft is fine); never sends. Schema for the capability; the channel lists it.
+
 ## Remaining
 
 - daygic: the wasm runtime and the plugin host (ADR 0037, migration step 1), then load this component in place of the native Google Tasks slice.
 - The tests of sign-in, token refresh and revoke stay in daygic: the host owns them now.
 - Channel tool (`apps/channel-tool`): keygen, pack, index, verify. It fills each version's `package` and signs `index.json` (`index.json.sig`); Ed saves the private key as the `CHANNEL_SIGNING_KEY` secret. Until then the index is not signed, and daygic only lists from it.
-- Move Gmail drafts, Google Contacts, Google Drive and the email account plugin, one PR each. The email account plugin needs sockets in the WIT world first.
+- Move Google Contacts, Google Drive and the email account plugin, one PR each. The email account plugin needs sockets in the WIT world first.
 
 ## Key decisions
 

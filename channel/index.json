@@ -60,6 +60,32 @@
           "package": null
         }
       ]
+    },
+    {
+      "id": "gmail-drafts",
+      "name": "Gmail drafts",
+      "publisher": "talogic",
+      "description": "Saves the emails from your day as Gmail drafts, after you approve each one. It never sends and never reads your mail.",
+      "homepage": "https://github.com/talogic-automation/daygic-plugins/tree/main/apps/gmail-drafts",
+      "versions": [
+        {
+          "version": "0.0.0",
+          "api": "daygic:plugin@0.1.0",
+          "capabilities": [
+            "email.draft.create"
+          ],
+          "network_hosts": [
+            "gmail.googleapis.com"
+          ],
+          "sockets": [],
+          "auth_kind": "oauth2-pkce",
+          "scopes": [
+            "https://www.googleapis.com/auth/gmail.compose"
+          ],
+          "expose_credential": false,
+          "package": null
+        }
+      ]
     }
   ]
 }
