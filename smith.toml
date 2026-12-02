@@ -107,30 +107,30 @@ github_releases = true
 
 [projects.google-tasks.release]
 build = "smith run build-component -p google-tasks && cargo run -q -p daygic-channel-tool -- pack apps/google-tasks --out dist/plugins"
-assets = ["dist/plugins/*.daygic-plugin"]
+assets = ["dist/plugins/google-tasks-*.daygic-plugin"]
 platforms = ["linux-x64"]
 
 [projects.google-calendar.release]
 build = "smith run build-component -p google-calendar && cargo run -q -p daygic-channel-tool -- pack apps/google-calendar --out dist/plugins"
-assets = ["dist/plugins/*.daygic-plugin"]
+assets = ["dist/plugins/google-calendar-*.daygic-plugin"]
 platforms = ["linux-x64"]
 
 [projects.gmail-drafts.release]
 build = "smith run build-component -p gmail-drafts && cargo run -q -p daygic-channel-tool -- pack apps/gmail-drafts --out dist/plugins"
-assets = ["dist/plugins/*.daygic-plugin"]
+assets = ["dist/plugins/gmail-drafts-*.daygic-plugin"]
 platforms = ["linux-x64"]
 
 [projects.google-contacts.release]
 build = "smith run build-component -p google-contacts && cargo run -q -p daygic-channel-tool -- pack apps/google-contacts --out dist/plugins"
-assets = ["dist/plugins/*.daygic-plugin"]
+assets = ["dist/plugins/google-contacts-*.daygic-plugin"]
 platforms = ["linux-x64"]
 
 [projects.google-drive.release]
 build = "smith run build-component -p google-drive && cargo run -q -p daygic-channel-tool -- pack apps/google-drive --out dist/plugins"
-assets = ["dist/plugins/*.daygic-plugin"]
+assets = ["dist/plugins/google-drive-*.daygic-plugin"]
 platforms = ["linux-x64"]
 
 [projects.email-account.release]
 build = "smith run build-component -p email-account && cargo run -q -p daygic-channel-tool -- pack apps/email-account --out dist/plugins"
-assets = ["dist/plugins/*.daygic-plugin"]
+assets = ["dist/plugins/email-account-*.daygic-plugin"]
 platforms = ["linux-x64"]
