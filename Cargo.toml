@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["packages/plugin-contract", "packages/plugin-sdk", "apps/google-tasks", "apps/google-calendar", "apps/gmail-drafts", "apps/google-contacts", "apps/google-drive", "apps/email-account"]
+members = ["packages/plugin-contract", "packages/plugin-sdk", "apps/google-tasks", "apps/google-calendar", "apps/gmail-drafts", "apps/google-contacts", "apps/google-drive", "apps/email-account", "apps/channel-tool"]
 
 [workspace.package]
 edition = "2021"
