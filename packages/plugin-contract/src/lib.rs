@@ -8,3 +8,5 @@ pub mod channel;
 pub mod manifest;
 #[cfg(feature = "validate")]
 mod schema_check;
+#[cfg(feature = "validate")]
+pub mod signature;
