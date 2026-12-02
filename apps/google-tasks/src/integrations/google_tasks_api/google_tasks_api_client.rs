@@ -64,6 +64,7 @@ impl<'a, H: HttpSend> TasksApi<'a, H> {
             method,
             url: format!("{TASKS_API}{path}"),
             body,
+            text: None,
         })?;
         read_reply(reply, SERVICE)
     }

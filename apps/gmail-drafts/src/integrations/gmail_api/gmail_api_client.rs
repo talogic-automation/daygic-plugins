@@ -61,6 +61,7 @@ impl<'a, H: HttpSend> GmailApi<'a, H> {
             method,
             url: format!("{GMAIL_API}{path}"),
             body,
+            text: None,
         })?;
         if reply.status == 404 {
             return Ok(None);

@@ -66,6 +66,7 @@ impl<'a, H: HttpSend> CalendarApi<'a, H> {
             method,
             url: format!("{CALENDAR_API}{path}"),
             body,
+            text: None,
         })?;
         read_reply(reply, SERVICE)
     }

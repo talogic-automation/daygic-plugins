@@ -5,6 +5,6 @@ mod http_contract;
 mod reply_status_policy;
 mod wasi_http_client;
 
-pub use http_contract::{HttpMethod, HttpReply, HttpRequest, HttpSend};
-pub use reply_status_policy::read_reply;
+pub use http_contract::{HttpMethod, HttpReply, HttpRequest, HttpSend, TextBody};
+pub use reply_status_policy::{read_reply, read_text_reply};
 pub use wasi_http_client::WasiHttp;

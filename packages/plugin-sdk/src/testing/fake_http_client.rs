@@ -20,7 +20,8 @@ impl FakeHttp {
     ///
     /// # Parameters
     ///
-    /// - `replies`: each reply as `(status, body)`.
+    /// - `replies`: each reply as `(status, body)`. A JSON string is the raw text of the body
+    ///   (such as a file's content); any other value is a JSON body.
     ///
     /// # Returns
     ///
@@ -30,7 +31,23 @@ impl FakeHttp {
             replies: RefCell::new(
                 replies
                     .into_iter()
-                    .map(|(status, body)| HttpReply { status, body })
+                    .map(|(status, body)| match body {
+                        Value::String(text) => HttpReply {
+                            status,
+                            body: serde_json::from_str(&text).unwrap_or(Value::Null),
+                            text,
+                        },
+                        Value::Null => HttpReply {
+                            status,
+                            body: Value::Null,
+                            text: String::new(),
+                        },
+                        body => HttpReply {
+                            status,
+                            text: body.to_string(),
+                            body,
+                        },
+                    })
                     .collect(),
             ),
             sent: RefCell::default(),

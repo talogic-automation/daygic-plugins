@@ -47,6 +47,7 @@ impl<'a, H: HttpSend> PeopleApi<'a, H> {
             method,
             url: format!("{PEOPLE_API}{path}"),
             body,
+            text: None,
         })?;
         if reply.status == 404 {
             return Ok(None);
