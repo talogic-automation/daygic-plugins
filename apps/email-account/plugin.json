@@ -1,0 +1,60 @@
+{
+  "id": "email-account",
+  "name": "Email account",
+  "version": "0.0.0",
+  "publisher": "talogic",
+  "api": "daygic:plugin@0.1.0",
+  "capabilities": ["email-account.mail.read", "email-account.provider.read"],
+  "own_capabilities": {
+    "email-account.mail.read": {
+      "kind": "query",
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["folder"],
+        "properties": {
+          "folder": { "enum": ["inbox", "sent"] },
+          "cursor": { "type": "string", "description": "Where the last page stopped: <uidvalidity>:<uid>." },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 100 }
+        }
+      },
+      "answer_schema": {
+        "type": "object",
+        "required": ["folder", "messages"],
+        "properties": {
+          "folder": { "type": ["string", "null"] },
+          "messages": { "type": "array", "items": { "type": "object" } },
+          "nextCursor": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "email-account.provider.read": {
+      "kind": "query",
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["address"],
+        "properties": { "address": { "type": "string" } }
+      },
+      "answer_schema": {
+        "type": "object",
+        "required": ["provider", "allowed"],
+        "properties": {
+          "provider": { "type": ["object", "null"] },
+          "allowed": { "type": "boolean" }
+        }
+      }
+    }
+  },
+  "auth": { "kind": "basic", "expose_to_plugin": true },
+  "network_hosts": [],
+  "sockets": [
+    "imap.gmail.com:993",
+    "imap.mail.me.com:993",
+    "imap.mail.yahoo.com:993",
+    "imap.fastmail.com:993",
+    "outlook.office365.com:993"
+  ],
+  "settings_schema": { "type": "object", "additionalProperties": false, "properties": {} },
+  "writes_to_others": []
+}

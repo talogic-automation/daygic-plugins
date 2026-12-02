@@ -19,12 +19,14 @@
 
 - 2026-12-02 `apps/google-drive`: Google Drive as a component. The queries `drive.search` and `drive.read` (nothing kept) and the own query `google-drive.history.read` for daygic's Read my history; the actions create (key in `appProperties`, multipart upload), update (text files only; line diff in the preview; undo puts back the revision), move (from and to), share (no email; undo takes it back) and trash (restorable). Never delete. The SDK now sends text bodies and reads text replies (`TextBody`, `read_text_reply`).
 
+- 2026-12-02 `apps/email-account`: the email account as a component, read only, for Read my history. The WIT world imports `tls`: the host opens the TLS connection, checks the certificate and allows only the manifest's `sockets` (the known providers on 993); `tls::connect_tls` wraps it as a `Read + Write` stream. The IMAP code moved from daygic almost unchanged. The `basic` sign-in exposes the address and app password to the plugin. Queries `email-account.mail.read` (a page of the Inbox or Sent, with a cursor) and `email-account.provider.read`; `connect` checks the login.
+
 ## Remaining
 
 - daygic: the wasm runtime and the plugin host (ADR 0037, migration step 1), then load this component in place of the native Google Tasks slice.
 - The tests of sign-in, token refresh and revoke stay in daygic: the host owns them now.
 - Channel tool (`apps/channel-tool`): keygen, pack, index, verify. It fills each version's `package` and signs `index.json` (`index.json.sig`); Ed saves the private key as the `CHANNEL_SIGNING_KEY` secret. Until then the index is not signed, and daygic only lists from it.
-- Move the email account plugin. It needs sockets in the WIT world first.
+- Email account: a custom domain (`imap.<domain>`) is not in the static `sockets` list. Let the manifest take a socket from a setting, shown at consent, then allow it.
 
 ## Key decisions
 

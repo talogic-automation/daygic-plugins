@@ -1,0 +1,20 @@
+[package]
+name = "daygic-email-account"
+version = "0.0.0"
+edition.workspace = true
+publish = false
+
+[package.metadata.smith]
+kind = "app"
+
+[dependencies]
+base64 = "0.23.1"
+chrono = { version = "0.4.45", default-features = false, features = ["alloc"] }
+daygic-plugin-contract = { path = "../../packages/plugin-contract", default-features = false }
+daygic-plugin-sdk = { path = "../../packages/plugin-sdk" }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+[dev-dependencies]
+daygic-plugin-contract = { path = "../../packages/plugin-contract" }
+daygic-plugin-sdk = { path = "../../packages/plugin-sdk", features = ["testing"] }
