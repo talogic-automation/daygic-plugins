@@ -1,6 +1,6 @@
 # daygic-plugin-sdk
 
-The Rust guest crate for daygic plugins (ADR 0022 in daygic).
+The Rust guest crate for daygic plugins (ADR 0037 in daygic).
 
 `wit/daygic-plugin.wit` is the WIT world `daygic:plugin`: the calls between daygic and a plugin. Plugins in other languages use this file directly.
 

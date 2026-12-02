@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "channel": "talogic",
+  "name": "talogic",
+  "description": "The official daygic plugins, made by talogic.",
+  "homepage": "https://github.com/talogic-automation/daygic-plugins",
+  "plugins": [
+    {
+      "id": "google-tasks",
+      "name": "Google Tasks",
+      "publisher": "talogic",
+      "description": "Adds the to-dos from your day to Google Tasks and marks them done. You approve each one in the Outbox.",
+      "homepage": "https://github.com/talogic-automation/daygic-plugins/tree/main/apps/google-tasks",
+      "versions": [
+        {
+          "version": "0.0.0",
+          "api": "daygic:plugin@0.1.0",
+          "capabilities": ["tasks.create", "tasks.complete", "google-tasks.lists.read"],
+          "network_hosts": ["tasks.googleapis.com"],
+          "sockets": [],
+          "auth_kind": "oauth2-pkce",
+          "scopes": ["https://www.googleapis.com/auth/tasks"],
+          "expose_credential": false,
+          "package": null
+        }
+      ]
+    }
+  ]
+}

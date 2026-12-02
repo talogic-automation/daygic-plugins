@@ -4,6 +4,7 @@
 use serde_json::Value;
 
 use super::plugin_manifest_contract::{PluginManifest, MANIFEST_SCHEMA};
+use crate::schema_check::check_against;
 
 /// Checks a manifest against the manifest schema, then reads it.
 ///
@@ -19,16 +20,7 @@ use super::plugin_manifest_contract::{PluginManifest, MANIFEST_SCHEMA};
 ///
 /// Returns each rule the manifest breaks, as `<path>: <why>`.
 pub fn validate_manifest(manifest: &Value) -> Result<PluginManifest, Vec<String>> {
-    let schema: Value =
-        serde_json::from_str(MANIFEST_SCHEMA).map_err(|error| vec![error.to_string()])?;
-    let validator = jsonschema::validator_for(&schema).map_err(|error| vec![error.to_string()])?;
-    let broken: Vec<String> = validator
-        .iter_errors(manifest)
-        .map(|error| format!("{}: {error}", error.instance_path()))
-        .collect();
-    if !broken.is_empty() {
-        return Err(broken);
-    }
+    check_against(MANIFEST_SCHEMA, manifest)?;
     serde_json::from_value(manifest.clone()).map_err(|error| vec![error.to_string()])
 }
 

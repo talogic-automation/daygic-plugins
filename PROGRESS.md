@@ -7,17 +7,18 @@
 - 2026-12-02 `packages/plugin-sdk`: the WIT world `daygic:plugin@0.1.0` (`wit/`, in the SDK so the crate can be published), its bindings, `world::export_plugin!`, HTTP through the host (`WasiHttp`, `read_reply`), and `testing::FakeHttp` for native tests.
 - 2026-12-02 `apps/google-tasks`: the Google Tasks plugin moved from daygic (`apps/desktop/src-tauri/src/features/google_tasks`) as a WebAssembly component (`smith run build-component -p google-tasks`). Create with the idempotency marker, complete, undo, preview, and `google-tasks.lists.read` for the default list setting.
 - 2026-12-02 Sign-in for any platform: auth kinds `none`, `oauth2-pkce` (preset or own URLs and client), `api-key`, `basic`; `inject` for the header; `expose_to_plugin` and `host.credential()` for IMAP and request signing; `validate_manifest` checks `plugin.json` against its schema.
+- 2026-12-02 The talogic channel: `channel/index.json` lists Google Tasks (not released yet: no package), checked by `validate_channel_index` and against each plugin's `plugin.json`. daygic reads it from `https://raw.githubusercontent.com/talogic-automation/daygic-plugins/main/channel/index.json`.
 
 ## Remaining
 
-- daygic: the wasm runtime and the plugin host (ADR 0022, migration step 1), then load this component in place of the native Google Tasks slice.
+- daygic: the wasm runtime and the plugin host (ADR 0037, migration step 1), then load this component in place of the native Google Tasks slice.
 - The tests of sign-in, token refresh and revoke stay in daygic: the host owns them now.
-- Channel tool (`apps/channel-tool`): keygen, pack, index, verify. Then the signed `channel/` on GitHub Pages; Ed saves the private key as the `CHANNEL_SIGNING_KEY` secret.
+- Channel tool (`apps/channel-tool`): keygen, pack, index, verify. It fills each version's `package` and signs `index.json` (`index.json.sig`); Ed saves the private key as the `CHANNEL_SIGNING_KEY` secret. Until then the index is not signed, and daygic only lists from it.
 - Move Google Calendar, Gmail drafts, Google Contacts, Google Drive and the email account plugin, one PR each.
 
 ## Key decisions
 
-- WIT for the calls, JSON Schema for the data in them (ADR 0022 in daygic).
+- WIT for the calls, JSON Schema for the data in them (ADR 0037 in daygic).
 - The host signs in and adds the token to each request; a plugin never holds a token. The host also retries once after a 401, so a 401 in a plugin is permanent.
 - A plugin's logic takes `&impl HttpSend`; only the handler calls the host (`settings_json`), so native tests run without daygic.
 - One sign-in engine in the host, described by the manifest; no connector per platform. A plugin reads a credential only with `expose_to_plugin`, and the install screen warns about it.
