@@ -1,7 +1,10 @@
 //! The daygic plugin contract (ADR 0022 in daygic): the JSON Schemas of the standard
-//! capabilities and of the plugin manifest in `schemas/`, and the Rust types
+//! capabilities, the plugin manifest and the channel index in `schemas/`, and the Rust types
 //! generated from those schemas. The schemas are the source of truth; nobody writes these
-//! types by hand.
+//! types by hand. The WIT world is in the SDK crate (`packages/plugin-sdk/wit/`).
 
 pub mod capabilities;
+pub mod channel;
 pub mod manifest;
+#[cfg(feature = "validate")]
+mod schema_check;

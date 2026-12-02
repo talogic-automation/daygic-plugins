@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talogic-automation.github.io/daygic-plugins/schemas/channel-index.schema.json",
+  "title": "ChannelIndex",
+  "description": "The index.json of a daygic plugin channel: the plugins it lists and what each version may do.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "channel", "name", "plugins"],
+  "properties": {
+    "format": { "const": 1, "description": "The index format version." },
+    "channel": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "The channel id."
+    },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "homepage": { "type": "string", "pattern": "^https://" },
+    "plugins": { "type": "array", "items": { "$ref": "#/$defs/ChannelPlugin" } }
+  },
+  "$defs": {
+    "ChannelPlugin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "publisher", "description", "versions"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "name": { "type": "string", "minLength": 1 },
+        "publisher": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "homepage": { "type": "string", "pattern": "^https://" },
+        "versions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ChannelVersion" },
+          "description": "Newest first."
+        }
+      }
+    },
+    "ChannelVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "api",
+        "capabilities",
+        "network_hosts",
+        "sockets",
+        "auth_kind",
+        "scopes",
+        "expose_credential",
+        "package"
+      ],
+      "description": "What the person approves at install, copied from the version's plugin.json.",
+      "properties": {
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "api": { "type": "string", "pattern": "^daygic:plugin@[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "capabilities": { "type": "array", "items": { "type": "string" } },
+        "network_hosts": { "type": "array", "items": { "type": "string" } },
+        "sockets": { "type": "array", "items": { "type": "string" } },
+        "auth_kind": { "enum": ["none", "oauth2-pkce", "api-key", "basic"] },
+        "scopes": { "type": "array", "items": { "type": "string" } },
+        "expose_credential": { "type": "boolean" },
+        "package": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/ChannelPackage" }],
+          "description": "The package to download, or null while the version is not released."
+        }
+      }
+    },
+    "ChannelPackage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "sha256"],
+      "properties": {
+        "url": { "type": "string", "pattern": "^https://" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}
