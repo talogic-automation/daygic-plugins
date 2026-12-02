@@ -63,6 +63,12 @@
               "description": "The publisher's OAuth client, registered with a loopback redirect."
             },
             "scopes": { "type": "array", "items": { "type": "string" } },
+            "optional_scopes": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/OptionalScopes" },
+              "default": [],
+              "description": "Scopes the host asks for only when a boolean setting is on (Google include_granted_scopes)."
+            },
             "inject": { "$ref": "#/$defs/Inject" },
             "expose_to_plugin": { "$ref": "#/$defs/ExposeToPlugin" }
           }
@@ -121,6 +127,15 @@
     }
   },
   "$defs": {
+    "OptionalScopes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["setting", "scopes"],
+      "properties": {
+        "setting": { "type": "string", "minLength": 1, "description": "The boolean setting that turns these scopes on." },
+        "scopes": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+      }
+    },
     "Inject": {
       "type": "object",
       "additionalProperties": false,

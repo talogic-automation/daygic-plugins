@@ -58,12 +58,19 @@ mod tests {
             "inject": { "hosts": ["api.example.com"], "header": "X-Api-Key", "format": "{api_key}" }
         });
         let basic_for_imap = json!({ "kind": "basic", "expose_to_plugin": true });
+        let optional = json!({
+            "kind": "oauth2-pkce",
+            "preset": "google",
+            "scopes": ["read"],
+            "optional_scopes": [{ "setting": "addContacts", "scopes": ["write"] }]
+        });
         for auth in [
             json!({ "kind": "none" }),
             json!({ "kind": "oauth2-pkce", "preset": "google", "scopes": ["s"] }),
             custom_oauth,
             api_key,
             basic_for_imap,
+            optional,
         ] {
             assert!(with_auth(auth.clone()).is_ok(), "{auth}");
         }
@@ -93,6 +100,15 @@ mod tests {
             with_auth(json!({ "kind": "basic", "inject": { "hosts": [], "format": "{basic}" } }))
                 .is_err(),
             "an inject with no host"
+        );
+        assert!(
+            with_auth(json!({
+                "kind": "oauth2-pkce",
+                "scopes": ["read"],
+                "optional_scopes": [{ "setting": "addContacts", "scopes": [] }]
+            }))
+            .is_err(),
+            "an optional scope list with no scope"
         );
     }
 
