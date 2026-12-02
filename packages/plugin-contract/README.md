@@ -1,6 +1,6 @@
 # daygic-plugin-contract
 
-The contract between daygic and its plugins (ADR 0022 in daygic).
+The contract between daygic and its plugins (ADR 0037 in daygic).
 
 - The calls are the WIT world in `packages/plugin-sdk/wit/daygic-plugin.wit`. It lives in the SDK crate, which compiles it, so the crate can be published.
 - `schemas/capabilities/<name>.schema.json`: the payload of each standard capability. The host checks each payload against it, and the night run asks the model for output that matches it.

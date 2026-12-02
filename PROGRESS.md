@@ -11,14 +11,14 @@
 
 ## Remaining
 
-- daygic: the wasm runtime and the plugin host (ADR 0022, migration step 1), then load this component in place of the native Google Tasks slice.
+- daygic: the wasm runtime and the plugin host (ADR 0037, migration step 1), then load this component in place of the native Google Tasks slice.
 - The tests of sign-in, token refresh and revoke stay in daygic: the host owns them now.
 - Channel tool (`apps/channel-tool`): keygen, pack, index, verify. It fills each version's `package` and signs `index.json` (`index.json.sig`); Ed saves the private key as the `CHANNEL_SIGNING_KEY` secret. Until then the index is not signed, and daygic only lists from it.
 - Move Google Calendar, Gmail drafts, Google Contacts, Google Drive and the email account plugin, one PR each.
 
 ## Key decisions
 
-- WIT for the calls, JSON Schema for the data in them (ADR 0022 in daygic).
+- WIT for the calls, JSON Schema for the data in them (ADR 0037 in daygic).
 - The host signs in and adds the token to each request; a plugin never holds a token. The host also retries once after a 401, so a 401 in a plugin is permanent.
 - A plugin's logic takes `&impl HttpSend`; only the handler calls the host (`settings_json`), so native tests run without daygic.
 - One sign-in engine in the host, described by the manifest; no connector per platform. A plugin reads a credential only with `expose_to_plugin`, and the install screen warns about it.
