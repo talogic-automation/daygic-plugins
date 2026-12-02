@@ -1,0 +1,111 @@
+/// The daygic plugin contract (ADR 0022 in daygic). The host calls `plugin`; the plugin may
+/// call `host`. Outgoing HTTP uses the standard `wasi:http` imports: the host allows only the
+/// manifest's hosts and adds the sign-in header itself.
+package daygic:plugin@0.1.0;
+
+interface types {
+    /// What the assistant asks for: a capability name and its payload as JSON. The host has
+    /// checked the payload against the capability's JSON Schema.
+    record action-request {
+        capability: string,
+        payload-json: string,
+    }
+
+    /// What `execute` made in the other app.
+    record executed {
+        external-id: string,
+        link: option<string>,
+    }
+
+    /// Why an action failed, as the Outbox reads it.
+    variant action-error {
+        /// The service cannot be reached: try again online, with no attempt counted.
+        offline,
+        /// A failure that may pass (a timeout, a 5xx).
+        retryable(string),
+        /// A failure that will not pass (refused, invalid).
+        permanent(string),
+    }
+
+    /// One row of a preview: a label and a value, and the value before when it changes.
+    record field-row {
+        label: string,
+        value: string,
+        before: option<string>,
+    }
+
+    /// One line of a text diff.
+    variant diff-line {
+        same(string),
+        added(string),
+        removed(string),
+    }
+
+    /// What the Outbox shows before the person approves. The host draws it.
+    record action-preview {
+        title: string,
+        fields: list<field-row>,
+        diff: list<diff-line>,
+        /// A warning, such as an event clash or a write to other people.
+        warnings: list<string>,
+    }
+}
+
+/// What the host gives the plugin.
+interface host {
+    /// How much a log line matters.
+    enum log-level {
+        debug,
+        info,
+        warn,
+        error,
+    }
+
+    /// The plugin's settings, as JSON that passed its settings schema.
+    settings-json: func() -> string;
+
+    /// A small store that belongs to this plugin only, inside the encrypted day store.
+    kv-get: func(key: string) -> option<string>;
+    kv-set: func(key: string, value: string);
+    kv-delete: func(key: string);
+
+    /// The credential as JSON, only when the manifest sets `expose_to_plugin`: `{"token"}`
+    /// for oauth2-pkce (fresh), the field ids for api-key, `{"username", "password"}` for
+    /// basic. Otherwise `none`: the host adds the credential to requests itself.
+    credential: func() -> option<string>;
+
+    /// A line in the plugin log. The host removes tokens and never logs payloads.
+    log: func(level: log-level, message: string);
+}
+
+/// What the plugin gives the host.
+interface plugin {
+    use types.{action-request, executed, action-error, action-preview};
+
+    /// Called after the person turns the plugin on and the sign-in is done.
+    connect: func() -> result<_, string>;
+
+    /// Called before the person turns the plugin off.
+    disconnect: func() -> result<_, string>;
+
+    /// Says whether the plugin can carry out the action as it is.
+    validate: func(action: action-request) -> result<_, string>;
+
+    /// What the Outbox shows before the person approves.
+    preview: func(action: action-request) -> result<action-preview, string>;
+
+    /// Carries out the action. The same key on a retry must never make a second item.
+    execute: func(action: action-request, idempotency-key: string) -> result<executed, action-error>;
+
+    /// Takes back what `execute` made.
+    undo: func(action: action-request, external-id: string) -> result<_, string>;
+
+    /// Answers a read capability with JSON. Reads do not go through the Outbox and nothing
+    /// is kept.
+    query: func(capability: string, input-json: string) -> result<string, action-error>;
+}
+
+world daygic-plugin {
+    import host;
+    export plugin;
+}

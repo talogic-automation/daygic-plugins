@@ -1,0 +1,128 @@
+//! Checks a `plugin.json` against its JSON Schema. The generated type alone does not check
+//! every rule of the schema (such as `minItems`), so the host and the channel tool use this.
+
+use serde_json::Value;
+
+use super::plugin_manifest_contract::{PluginManifest, MANIFEST_SCHEMA};
+
+/// Checks a manifest against the manifest schema, then reads it.
+///
+/// # Parameters
+///
+/// - `manifest`: the `plugin.json` content as JSON.
+///
+/// # Returns
+///
+/// The manifest as its generated type.
+///
+/// # Errors
+///
+/// Returns each rule the manifest breaks, as `<path>: <why>`.
+pub fn validate_manifest(manifest: &Value) -> Result<PluginManifest, Vec<String>> {
+    let schema: Value =
+        serde_json::from_str(MANIFEST_SCHEMA).map_err(|error| vec![error.to_string()])?;
+    let validator = jsonschema::validator_for(&schema).map_err(|error| vec![error.to_string()])?;
+    let broken: Vec<String> = validator
+        .iter_errors(manifest)
+        .map(|error| format!("{}: {error}", error.instance_path()))
+        .collect();
+    if !broken.is_empty() {
+        return Err(broken);
+    }
+    serde_json::from_value(manifest.clone()).map_err(|error| vec![error.to_string()])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn with_auth(auth: Value) -> Result<PluginManifest, Vec<String>> {
+        validate_manifest(&json!({
+            "id": "example",
+            "name": "Example",
+            "version": "1.0.0",
+            "publisher": "someone",
+            "api": "daygic:plugin@0.1.0",
+            "capabilities": ["tasks.create"],
+            "auth": auth,
+            "network_hosts": ["api.example.com", "imap.example.com"]
+        }))
+    }
+
+    #[test]
+    fn reads_each_sign_in_kind() {
+        let custom_oauth = json!({
+            "kind": "oauth2-pkce",
+            "authorize_url": "https://app.example.com/oauth/authorize",
+            "token_url": "https://app.example.com/oauth/token",
+            "client_id": "id",
+            "scopes": ["tasks:write"],
+            "inject": { "hosts": ["api.example.com"], "format": "Bearer {token}" }
+        });
+        let api_key = json!({
+            "kind": "api-key",
+            "fields": [{ "id": "api_key", "label": "API key" }],
+            "inject": { "hosts": ["api.example.com"], "header": "X-Api-Key", "format": "{api_key}" }
+        });
+        let basic_for_imap = json!({ "kind": "basic", "expose_to_plugin": true });
+        for auth in [
+            json!({ "kind": "none" }),
+            json!({ "kind": "oauth2-pkce", "preset": "google", "scopes": ["s"] }),
+            custom_oauth,
+            api_key,
+            basic_for_imap,
+        ] {
+            assert!(with_auth(auth.clone()).is_ok(), "{auth}");
+        }
+    }
+
+    #[test]
+    fn refuses_a_sign_in_it_cannot_do() {
+        assert!(with_auth(json!({ "kind": "magic-link" })).is_err());
+        assert!(
+            with_auth(json!({ "kind": "oauth2-pkce" })).is_err(),
+            "no scopes"
+        );
+        assert!(
+            with_auth(json!({ "kind": "api-key", "fields": [] })).is_err(),
+            "no fields"
+        );
+        assert!(
+            with_auth(json!({
+                "kind": "oauth2-pkce",
+                "token_url": "http://app.example.com/token",
+                "scopes": []
+            }))
+            .is_err(),
+            "a token over plain HTTP"
+        );
+        assert!(
+            with_auth(json!({ "kind": "basic", "inject": { "hosts": [], "format": "{basic}" } }))
+                .is_err(),
+            "an inject with no host"
+        );
+    }
+
+    #[test]
+    fn a_credential_stays_in_the_host_unless_the_manifest_says_otherwise() {
+        let exposed = |auth| {
+            serde_json::to_value(with_auth(auth).unwrap().auth).unwrap()["expose_to_plugin"]
+                .as_bool()
+                .unwrap_or(false)
+        };
+        assert!(!exposed(json!({ "kind": "basic" })));
+        assert!(exposed(
+            json!({ "kind": "basic", "expose_to_plugin": true })
+        ));
+    }
+
+    #[test]
+    fn says_where_a_manifest_is_wrong() {
+        let broken = validate_manifest(&json!({ "id": "Bad Id" })).unwrap_err();
+        assert!(
+            broken.iter().any(|why| why.starts_with("/id:")),
+            "{broken:?}"
+        );
+    }
+}

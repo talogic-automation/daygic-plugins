@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talogic-automation.github.io/daygic-plugins/schemas/plugin-manifest.schema.json",
+  "title": "PluginManifest",
+  "description": "The plugin.json of a daygic plugin package.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "version", "publisher", "api", "capabilities", "auth", "network_hosts"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "The plugin id: lowercase words joined by hyphens."
+    },
+    "name": { "type": "string", "minLength": 1, "description": "The name the person sees." },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "The plugin version (semver)."
+    },
+    "publisher": { "type": "string", "minLength": 1 },
+    "api": {
+      "type": "string",
+      "pattern": "^daygic:plugin@[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "The WIT version the plugin implements."
+    },
+    "capabilities": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$" },
+      "description": "The standard capabilities and the plugin's own capabilities it carries out."
+    },
+    "own_capabilities": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/OwnCapability" },
+      "default": {},
+      "description": "The plugin's own capabilities (named <plugin-id>.<name>) and their schemas."
+    },
+    "auth": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "properties": { "kind": { "const": "none" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "scopes"],
+          "description": "OAuth 2 with PKCE and a loopback redirect, in the system browser. Give a preset, or authorize_url, token_url and client_id.",
+          "properties": {
+            "kind": { "const": "oauth2-pkce" },
+            "preset": {
+              "enum": ["google", "microsoft"],
+              "description": "A provider daygic knows, with the talogic OAuth client."
+            },
+            "authorize_url": { "type": "string", "pattern": "^https://" },
+            "token_url": { "type": "string", "pattern": "^https://" },
+            "revoke_url": { "type": "string", "pattern": "^https://" },
+            "client_id": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The publisher's OAuth client, registered with a loopback redirect."
+            },
+            "scopes": { "type": "array", "items": { "type": "string" } },
+            "inject": { "$ref": "#/$defs/Inject" },
+            "expose_to_plugin": { "$ref": "#/$defs/ExposeToPlugin" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "fields"],
+          "description": "Keys or tokens the person types once in the host's form.",
+          "properties": {
+            "kind": { "const": "api-key" },
+            "fields": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/CredentialField" }
+            },
+            "inject": { "$ref": "#/$defs/Inject" },
+            "expose_to_plugin": { "$ref": "#/$defs/ExposeToPlugin" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind"],
+          "description": "A user name and a password the person types once in the host's form.",
+          "properties": {
+            "kind": { "const": "basic" },
+            "inject": { "$ref": "#/$defs/Inject" },
+            "expose_to_plugin": { "$ref": "#/$defs/ExposeToPlugin" }
+          }
+        }
+      ],
+      "description": "The sign-in the host does for the plugin. The host keeps the secret in the system credential store."
+    },
+    "network_hosts": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "The only hosts the plugin may reach."
+    },
+    "sockets": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[^:]+:[0-9]+$" },
+      "default": [],
+      "description": "Raw socket targets as host:port (IMAP, SMTP)."
+    },
+    "settings_schema": {
+      "type": "object",
+      "default": {},
+      "description": "The JSON Schema of the plugin's settings; the host draws the form."
+    },
+    "writes_to_others": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "The capabilities that write to other people."
+    }
+  },
+  "$defs": {
+    "Inject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hosts", "format"],
+      "description": "The header the host adds to each request to these hosts. The hosts must also be in network_hosts.",
+      "properties": {
+        "hosts": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "header": { "type": "string", "default": "Authorization" },
+        "format": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The header value: {token} for oauth2-pkce, {<field id>} for api-key, {basic} (base64 of user:password) for basic."
+        }
+      }
+    },
+    "ExposeToPlugin": {
+      "type": "boolean",
+      "default": false,
+      "description": "The plugin may read the credential with host.credential(), for protocols that carry it themselves (IMAP, SMTP, request signing). The install screen warns about it."
+    },
+    "CredentialField": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "label": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "secret": { "type": "boolean", "default": true, "description": "Hide it in the form." }
+      }
+    },
+    "OwnCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "payload_schema"],
+      "properties": {
+        "kind": { "enum": ["action", "query"] },
+        "payload_schema": { "type": "object" },
+        "answer_schema": { "type": "object" }
+      }
+    }
+  }
+}

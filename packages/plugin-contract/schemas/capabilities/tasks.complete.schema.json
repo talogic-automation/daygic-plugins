@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talogic-automation.github.io/daygic-plugins/schemas/capabilities/tasks.complete.schema.json",
+  "title": "TasksComplete",
+  "description": "Mark a to-do done.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["taskId"],
+  "properties": {
+    "taskId": {
+      "type": "string",
+      "minLength": 1,
+      "title": "Task",
+      "description": "The task in the other app, as the plugin gave it when it made the task."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 1024,
+      "title": "Title",
+      "description": "The task title, for the preview only."
+    },
+    "listId": {
+      "type": "string",
+      "title": "List",
+      "description": "The list, when the task id does not name it."
+    }
+  },
+  "x-daygic": { "kind": "action", "version": 1, "writes_to_others": false }
+}

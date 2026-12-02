@@ -1,0 +1,18 @@
+[package]
+name = "daygic-plugin-sdk"
+version = "0.0.0"
+edition.workspace = true
+description = "The Rust guest crate for daygic plugins."
+license = "MIT"
+
+[package.metadata.smith]
+kind = "package"
+
+[dependencies]
+serde_json = "1.0.154"
+waki = { version = "0.5.1", features = ["json"] }
+wit-bindgen = "0.63.0"
+
+[features]
+# FakeHttp for native plugin tests.
+testing = []

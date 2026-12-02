@@ -1,0 +1,78 @@
+{
+  "id": "google-tasks",
+  "name": "Google Tasks",
+  "version": "0.0.0",
+  "publisher": "talogic",
+  "api": "daygic:plugin@0.1.0",
+  "capabilities": [
+    "tasks.create",
+    "tasks.complete",
+    "google-tasks.lists.read"
+  ],
+  "own_capabilities": {
+    "google-tasks.lists.read": {
+      "kind": "query",
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false
+      },
+      "answer_schema": {
+        "type": "object",
+        "required": [
+          "lists"
+        ],
+        "properties": {
+          "lists": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "auth": {
+    "kind": "oauth2-pkce",
+    "preset": "google",
+    "scopes": [
+      "https://www.googleapis.com/auth/tasks"
+    ],
+    "inject": {
+      "hosts": [
+        "tasks.googleapis.com"
+      ],
+      "header": "Authorization",
+      "format": "Bearer {token}"
+    }
+  },
+  "network_hosts": [
+    "tasks.googleapis.com"
+  ],
+  "sockets": [],
+  "settings_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "defaultList": {
+        "type": "string",
+        "title": "Default list",
+        "description": "The task list new tasks go to.",
+        "x-daygic-options": "google-tasks.lists.read"
+      }
+    }
+  },
+  "writes_to_others": []
+}
