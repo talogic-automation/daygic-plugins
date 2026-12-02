@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talogic-automation.github.io/daygic-plugins/schemas/capabilities/email.draft.create.schema.json",
+  "title": "EmailDraftCreate",
+  "description": "Save an email draft. It is never sent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["subject"],
+  "properties": {
+    "to": {
+      "type": "array",
+      "items": { "type": "string", "maxLength": 320, "format": "email" },
+      "default": [],
+      "title": "To",
+      "description": "The recipients. Only from the vault or the person's own edit, never guessed. A draft with none waits in the Outbox."
+    },
+    "subject": { "type": "string", "maxLength": 998, "title": "Subject" },
+    "body": { "type": "string", "maxLength": 100000, "title": "Body", "description": "Plain text." }
+  },
+  "x-daygic": { "kind": "action", "version": 1, "writes_to_others": true }
+}
