@@ -1,0 +1,6 @@
+[workspace]
+resolver = "2"
+members = ["packages/plugin-contract", "packages/plugin-sdk", "apps/google-tasks"]
+
+[workspace.package]
+edition = "2021"

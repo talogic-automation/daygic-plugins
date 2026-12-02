@@ -67,3 +67,9 @@ node = "node-jest"     # ESLint with @monosmith/eslint-config, and Jest
 # No MonoSmith agent files in this workspace; smith agent install adds them.
 [agent]
 enabled = false
+
+# The plugin as a WebAssembly component (ADR 0022 in daygic). rust-toolchain.toml
+# installs the wasm32-wasip2 target; CI runs this task in verify.
+[projects.google-tasks.tasks.build-component]
+command = ["cargo", "build", "-p", "daygic-google-tasks", "--target", "wasm32-wasip2", "--release"]
+verify = true
