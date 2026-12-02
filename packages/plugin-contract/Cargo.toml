@@ -4,6 +4,9 @@ version = "0.0.0"
 edition.workspace = true
 description = "The contract between daygic and its plugins: the WIT world and the JSON Schemas."
 license = "MIT"
+repository = "https://github.com/talogic-automation/daygic-plugins"
+homepage = "https://github.com/talogic-automation/daygic-plugins"
+readme = "README.md"
 
 [package.metadata.smith]
 kind = "package"
