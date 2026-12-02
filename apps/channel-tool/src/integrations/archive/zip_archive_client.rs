@@ -1,12 +1,11 @@
 //! Writes and reads the named files of a zip archive.
 
-use std::collections::BTreeMap;
 use std::fs::File;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::Path;
 
 use zip::write::SimpleFileOptions;
-use zip::{ZipArchive, ZipWriter};
+use zip::ZipWriter;
 
 /// Writes a zip archive with `entries`, in their order.
 ///
@@ -43,10 +42,13 @@ pub fn write_entries(path: &Path, entries: &[(&str, &[u8])]) -> Result<(), Strin
 /// # Errors
 ///
 /// Returns why the archive could not be read.
-pub fn read_entries(path: &Path) -> Result<BTreeMap<String, Vec<u8>>, String> {
+#[cfg(test)]
+pub fn read_entries(path: &Path) -> Result<std::collections::BTreeMap<String, Vec<u8>>, String> {
+    use std::io::Read;
+    use zip::ZipArchive;
     let file = File::open(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let mut zip = ZipArchive::new(file).map_err(|error| error.to_string())?;
-    let mut entries = BTreeMap::new();
+    let mut entries = std::collections::BTreeMap::new();
     for index in 0..zip.len() {
         let mut entry = zip.by_index(index).map_err(|error| error.to_string())?;
         let name = entry.name().map_err(|error| error.to_string())?.to_string();

@@ -1,25 +1,11 @@
-//! Checks a plugin package as daygic does before it installs it.
+//! Checks a plugin package file with the checks daygic runs (daygic-plugin-contract).
 
 use std::path::Path;
 
-use daygic_plugin_contract::manifest::validate_manifest;
-use serde_json::Value;
+pub use daygic_plugin_contract::signature::VerifiedPackage;
 
-use super::package_digest_algorithm::{is_component, package_message};
-use crate::integrations::archive::read_entries;
-use crate::integrations::signing::{sha256_hex, verify};
-
-/// A package whose signature and manifest were checked.
-#[derive(Debug, Clone, PartialEq)]
-pub struct VerifiedPackage {
-    /// Its `plugin.json`.
-    pub manifest: Value,
-    /// The SHA-256 of the package file, lowercase hex.
-    pub sha256: String,
-}
-
-/// Checks a package: its three files, the signature against `public_key`, the manifest against
-/// its schema, and that `plugin.wasm` is a component.
+/// Checks a package file: its three files, the signature against `public_key`, the manifest
+/// against its schema, and that `plugin.wasm` is a component.
 ///
 /// # Parameters
 ///
@@ -28,47 +14,21 @@ pub struct VerifiedPackage {
 ///
 /// # Returns
 ///
-/// The manifest and the package's SHA-256.
+/// The manifest, the component and the package's SHA-256.
 ///
 /// # Errors
 ///
 /// Returns the first check that fails.
 pub fn verify_package(path: &Path, public_key: &str) -> Result<VerifiedPackage, String> {
-    let entries = read_entries(path)?;
-    let file = |name: &str| {
-        entries
-            .get(name)
-            .ok_or_else(|| format!("{} has no {name}", path.display()))
-    };
-    let (manifest_bytes, wasm, signature) = (
-        file("plugin.json")?,
-        file("plugin.wasm")?,
-        file("signature")?,
-    );
-    let signature = std::str::from_utf8(signature).map_err(|_| "the signature is not text")?;
-    verify(
-        public_key,
-        &package_message(manifest_bytes, wasm),
-        signature,
-    )?;
-    if !is_component(wasm) {
-        return Err("plugin.wasm is not a WebAssembly component".into());
-    }
-    let manifest: Value =
-        serde_json::from_slice(manifest_bytes).map_err(|error| format!("plugin.json: {error}"))?;
-    validate_manifest(&manifest).map_err(|broken| broken.join("; "))?;
-    let bytes = std::fs::read(path).map_err(|error| error.to_string())?;
-    Ok(VerifiedPackage {
-        manifest,
-        sha256: sha256_hex(&bytes),
-    })
+    let bytes = std::fs::read(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    daygic_plugin_contract::signature::verify_package(&bytes, public_key)
 }
 
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
     use crate::features::packages::pack_plugin_use_case::pack_plugin;
-    use crate::integrations::archive::write_entries;
+    use crate::integrations::archive::{read_entries, write_entries};
     use crate::integrations::signing::{new_key_pair, signing_key_from};
     use serde_json::json;
     use std::fs;

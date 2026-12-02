@@ -1,9 +1,8 @@
-//! Ed25519 keys and signatures, as base64 text, and SHA-256 digests.
+//! Ed25519 keys and signatures, as base64 text.
 
 use base64::engine::general_purpose::STANDARD;
 use base64::Engine;
-use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
-use sha2::{Digest, Sha256};
+use ed25519_dalek::{Signer, SigningKey, VerifyingKey};
 
 /// The prefix of a public key in text.
 const PUBLIC_PREFIX: &str = "ed25519:";
@@ -91,71 +90,10 @@ pub fn sign(key: &SigningKey, message: &[u8]) -> String {
     STANDARD.encode(key.sign(message).to_bytes())
 }
 
-/// Checks a signature.
-///
-/// # Parameters
-///
-/// - `public`: the public key as text (`ed25519:...`).
-/// - `message`: the bytes that were signed.
-/// - `signature`: the signature, base64.
-///
-/// # Errors
-///
-/// Returns why the key or the signature is not valid, or that the signature does not match.
-pub fn verify(public: &str, message: &[u8], signature: &str) -> Result<(), String> {
-    let key_bytes = STANDARD
-        .decode(
-            public
-                .trim()
-                .strip_prefix(PUBLIC_PREFIX)
-                .ok_or("the public key is not ed25519:...")?,
-        )
-        .map_err(|_| "the public key is not base64".to_string())?;
-    let key_bytes: [u8; 32] = key_bytes
-        .try_into()
-        .map_err(|_| "the public key is not 32 bytes".to_string())?;
-    let key = VerifyingKey::from_bytes(&key_bytes).map_err(|error| error.to_string())?;
-    let signature_bytes: [u8; 64] = STANDARD
-        .decode(signature.trim())
-        .map_err(|_| "the signature is not base64".to_string())?
-        .try_into()
-        .map_err(|_| "the signature is not 64 bytes".to_string())?;
-    key.verify_strict(message, &Signature::from_bytes(&signature_bytes))
-        .map_err(|_| "the signature does not match".to_string())
-}
-
-/// The SHA-256 of `bytes`.
-///
-/// # Parameters
-///
-/// - `bytes`: the bytes.
-///
-/// # Returns
-///
-/// The 32-byte digest.
-pub fn sha256(bytes: &[u8]) -> [u8; 32] {
-    Sha256::digest(bytes).into()
-}
-
-/// The SHA-256 of `bytes`, as lowercase hex.
-///
-/// # Parameters
-///
-/// - `bytes`: the bytes.
-///
-/// # Returns
-///
-/// 64 hex characters.
-pub fn sha256_hex(bytes: &[u8]) -> String {
-    sha256(bytes)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use daygic_plugin_contract::signature::verify_signature as verify;
 
     #[test]
     fn signs_and_verifies_and_refuses_a_change() {
@@ -166,6 +104,5 @@ mod tests {
         assert_eq!(verify(&pair.public, b"index", &signature), Ok(()));
         assert!(verify(&pair.public, b"other", &signature).is_err());
         assert!(signing_key_from("not base64!").is_err());
-        assert_eq!(sha256_hex(b"").len(), 64);
     }
 }

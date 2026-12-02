@@ -4,12 +4,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use daygic_plugin_contract::manifest::validate_manifest;
+use daygic_plugin_contract::signature::{is_component, package_message, sha256_hex};
 use ed25519_dalek::SigningKey;
 use serde_json::Value;
 
-use super::package_digest_algorithm::{is_component, package_message};
 use crate::integrations::archive::write_entries;
-use crate::integrations::signing::{sha256_hex, sign};
+use crate::integrations::signing::sign;
 
 /// A package that was written.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -3,9 +3,7 @@
 use std::fs;
 use std::path::Path;
 
-use daygic_plugin_contract::channel::validate_channel_index;
-
-use crate::integrations::signing::verify;
+use daygic_plugin_contract::signature::verify_signed_index;
 
 /// Checks `index.json` against `index.json.sig` and the channel's public key, then against the
 /// index schema.
@@ -28,9 +26,7 @@ pub fn verify_index(index_path: &Path, public_key: &str) -> Result<usize, String
     let signature_path = format!("{}.sig", index_path.display());
     let signature = fs::read_to_string(&signature_path)
         .map_err(|error| format!("{signature_path}: {error}"))?;
-    verify(public_key, &bytes, &signature)?;
-    let index = serde_json::from_slice(&bytes).map_err(|error| error.to_string())?;
-    let checked = validate_channel_index(&index).map_err(|broken| broken.join("; "))?;
+    let checked = verify_signed_index(&bytes, &signature, public_key)?;
     Ok(checked.plugins.len())
 }
 
