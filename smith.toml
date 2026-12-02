@@ -69,7 +69,9 @@ node = "node-jest"     # ESLint with @monosmith/eslint-config, and Jest
 enabled = false
 
 # The plugin as a WebAssembly component (ADR 0022 in daygic). rust-toolchain.toml
-# installs the wasm32-wasip2 target; CI runs this task in verify.
+# installs the wasm32-wasip2 target; CI runs this task in verify. The crate is a
+# plain library natively: a native cdylib would export the WIT names, which the
+# Linux linker refuses, so only this task asks for a cdylib.
 [projects.google-tasks.tasks.build-component]
-command = ["cargo", "build", "-p", "daygic-google-tasks", "--target", "wasm32-wasip2", "--release"]
+command = ["cargo", "rustc", "-p", "daygic-google-tasks", "--lib", "--crate-type", "cdylib", "--target", "wasm32-wasip2", "--release"]
 verify = true
