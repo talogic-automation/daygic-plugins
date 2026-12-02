@@ -15,6 +15,8 @@
 
 - 2026-12-02 `apps/gmail-drafts`: Gmail drafts as a component. `email.draft.create` with the compose scope only: plain UTF-8 RFC 2822, no header injection, the key in `X-Daygic-Key`, the key-to-draft map in the plugin's own host store (`kv-get`/`kv-set`) plus a check of the newest 10 drafts; undo deletes (a gone draft is fine); never sends. Schema for the capability; the channel lists it.
 
+- 2026-12-02 `apps/google-contacts`: Google Contacts as a component. The query `contacts.lookup` (every match, none picked, nothing kept) with `contacts.readonly`; `contacts.create` only when the setting `addContacts` is on, whose write scope the manifest declares in the new `optional_scopes`. The key in the contact's client data and the plugin's host store; undo deletes. Schemas for both; the channel lists it.
+
 ## Remaining
 
 - daygic: the wasm runtime and the plugin host (ADR 0037, migration step 1), then load this component in place of the native Google Tasks slice.
