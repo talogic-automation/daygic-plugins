@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://talogic-automation.github.io/daygic-plugins/schemas/capabilities/drive.read.schema.json",
+  "title": "DriveRead",
+  "description": "Read a text file on demand. Its content is never kept.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fileId"
+  ],
+  "properties": {
+    "fileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "title": "File",
+      "description": "The Drive file id."
+    }
+  },
+  "x-daygic": {
+    "kind": "query",
+    "version": 1,
+    "writes_to_others": false,
+    "answer": {
+      "type": "object",
+      "required": [
+        "name",
+        "content"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
