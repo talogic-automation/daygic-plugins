@@ -22,6 +22,7 @@ providers = ["github"]
 # A dev container (.devcontainer/devcontainer.json) with the toolchains CI
 # installs, at the same versions. Off unless asked for.
 devcontainer = false
+secrets = ["CHANNEL_SIGNING_KEY"]
 
 [dependencies]
 # One version per production dependency across the workspace, and dev tools at
@@ -95,3 +96,41 @@ verify = true
 [projects.email-account.tasks.build-component]
 command = ["cargo", "rustc", "-p", "daygic-email-account", "--lib", "--crate-type", "cdylib", "--target", "wasm32-wasip2", "--release"]
 verify = true
+
+# Plugin releases (ADR 0037 in daygic). Each plugin app is versioned from its own conventional
+# commits and tagged <app>@<version>; smith ci assets builds its component, packs a signed
+# <id>-<version>.daygic-plugin with channel-tool (version from SMITH_VERSION, key from the
+# CHANNEL_SIGNING_KEY secret) and attaches it to the GitHub Release. The component is the same
+# on every platform, so one platform builds it.
+[release]
+github_releases = true
+
+[projects.google-tasks.release]
+build = "smith run build-component -p google-tasks && cargo run -q -p daygic-channel-tool -- pack apps/google-tasks --out dist/plugins"
+assets = ["dist/plugins/*.daygic-plugin"]
+platforms = ["linux-x64"]
+
+[projects.google-calendar.release]
+build = "smith run build-component -p google-calendar && cargo run -q -p daygic-channel-tool -- pack apps/google-calendar --out dist/plugins"
+assets = ["dist/plugins/*.daygic-plugin"]
+platforms = ["linux-x64"]
+
+[projects.gmail-drafts.release]
+build = "smith run build-component -p gmail-drafts && cargo run -q -p daygic-channel-tool -- pack apps/gmail-drafts --out dist/plugins"
+assets = ["dist/plugins/*.daygic-plugin"]
+platforms = ["linux-x64"]
+
+[projects.google-contacts.release]
+build = "smith run build-component -p google-contacts && cargo run -q -p daygic-channel-tool -- pack apps/google-contacts --out dist/plugins"
+assets = ["dist/plugins/*.daygic-plugin"]
+platforms = ["linux-x64"]
+
+[projects.google-drive.release]
+build = "smith run build-component -p google-drive && cargo run -q -p daygic-channel-tool -- pack apps/google-drive --out dist/plugins"
+assets = ["dist/plugins/*.daygic-plugin"]
+platforms = ["linux-x64"]
+
+[projects.email-account.release]
+build = "smith run build-component -p email-account && cargo run -q -p daygic-channel-tool -- pack apps/email-account --out dist/plugins"
+assets = ["dist/plugins/*.daygic-plugin"]
+platforms = ["linux-x64"]

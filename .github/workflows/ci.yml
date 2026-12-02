@@ -7,10 +7,27 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      assets_tag:
+        description: "Run only the assets job again for this release tag (project@version), from this branch"
+        required: false
+        default: ""
+      assets_source:
+        description: "With assets_tag: the code to build. current = the code of this branch as it is now, named with the tag's version (a fix reaches the files, but they carry newer code under an old number). tag = the tag's own commit, the exact code that was released. ask me (refuses) = the run stops and names both choices; it is preselected so that nothing is built from code you did not pick"
+        type: choice
+        required: true
+        default: "ask me (refuses)"
+        options:
+          - current
+          - tag
+          - "ask me (refuses)"
 
 permissions:
   contents: write
   pull-requests: write
+  id-token: write
+  attestations: write
   deployments: write
 
 concurrency:
@@ -19,7 +36,10 @@ concurrency:
 
 jobs:
   ci:
+    if: ${{ inputs.assets_tag == '' }}
     runs-on: ubuntu-latest
+    outputs:
+      released: ${{ steps.release.outputs.released }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -44,11 +64,16 @@ jobs:
       # smith:slot-end before-setup
       - name: Setup
         run: smith ci setup
+        env:
+          CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
       - name: Audit
         run: smith ci audit
+        env:
+          CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
       - name: Verify
         run: smith ci verify
         env:
+          CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
       # smith:slot after-verify
       # smith:slot-end after-verify
@@ -60,6 +85,8 @@ jobs:
       - name: Pack
         if: github.event_name == 'push' && github.ref_name == 'main'
         run: smith ci pack
+        env:
+          CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
       - name: Keep the packed apps (dist/drop as artifact drop)
         uses: actions/upload-artifact@v7
         if: github.event_name == 'push' && github.ref_name == 'main'
@@ -69,7 +96,52 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - name: Release
+        id: release
         if: github.event_name == 'push' && github.ref_name == 'main'
         run: smith ci release
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+          CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Attest build provenance
+        if: github.event_name == 'push' && github.ref_name == 'main' && hashFiles('dist/release/**') != ''
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: dist/release/*/*
+
+  assets:
+    needs: ci
+    if: ${{ always() && ((needs.ci.outputs.released == 'true' && github.event_name == 'push' && github.ref_name == 'main') || (github.event_name == 'workflow_dispatch' && inputs.assets_tag != '')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.99.1'
+          components: 'clippy, rustfmt'
+      - name: Install smith
+        shell: bash
+        run: sh tools/smith/install.sh "$SMITH_VERSION"
+        env:
+          SMITH_VERSION: 3.11.1
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Setup
+        run: smith ci setup --assets
+        env:
+          CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}
+      - name: Build and upload the release files
+        run: smith ci assets --tag "$ASSETS_TAG" --source "$ASSETS_SOURCE"
+        env:
+          ASSETS_TAG: ${{ inputs.assets_tag }}
+          ASSETS_SOURCE: ${{ inputs.assets_source }}
+          SMITH_PLATFORM: ${{ matrix.platform }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHANNEL_SIGNING_KEY: ${{ secrets.CHANNEL_SIGNING_KEY }}

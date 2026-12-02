@@ -21,11 +21,13 @@
 
 - 2026-12-02 `apps/email-account`: the email account as a component, read only, for Read my history. The WIT world imports `tls`: the host opens the TLS connection, checks the certificate and allows only the manifest's `sockets` (the known providers on 993); `tls::connect_tls` wraps it as a `Read + Write` stream. The IMAP code moved from daygic almost unchanged. The `basic` sign-in exposes the address and app password to the plugin. Queries `email-account.mail.read` (a page of the Inbox or Sent, with a cursor) and `email-account.provider.read`; `connect` checks the login.
 
+- 2026-12-02 `apps/channel-tool`: keygen, pack (a signed `<id>-<version>.daygic-plugin`: plugin.json with the release version, the component, an Ed25519 signature over the SHA-256 of both), set-package, sign-index and verify. Each plugin app releases with smith (`<app>@<version>`, a GitHub Release with its package from `smith ci assets`). The `channel` workflow publishes the signed index, the public key and the schemas on GitHub Pages after each ci run on main. The public key is `channel/keys/talogic.pub`; the private key is only the `CHANNEL_SIGNING_KEY` secret.
+
 ## Remaining
 
 - daygic: the wasm runtime and the plugin host (ADR 0037, migration step 1), then load this component in place of the native Google Tasks slice.
 - The tests of sign-in, token refresh and revoke stay in daygic: the host owns them now.
-- Channel tool (`apps/channel-tool`): keygen, pack, index, verify. It fills each version's `package` and signs `index.json` (`index.json.sig`); Ed saves the private key as the `CHANNEL_SIGNING_KEY` secret. Until then the index is not signed, and daygic only lists from it.
+- daygic: read the channel from GitHub Pages, check `index.json.sig` against the talogic public key, and check each package before install.
 - Email account: a custom domain (`imap.<domain>`) is not in the static `sockets` list. Let the manifest take a socket from a setting, shown at consent, then allow it.
 
 ## Key decisions
