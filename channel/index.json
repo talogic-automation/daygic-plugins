@@ -147,6 +147,35 @@
           "package": null
         }
       ]
+    },
+    {
+      "id": "email-account",
+      "name": "Email account",
+      "publisher": "talogic",
+      "description": "Reads your Inbox and Sent folder for Read my history, read only: nothing in your mailbox changes. It signs in with your address and an app password, which it can read.",
+      "homepage": "https://github.com/talogic-automation/daygic-plugins/tree/main/apps/email-account",
+      "versions": [
+        {
+          "version": "0.0.0",
+          "api": "daygic:plugin@0.1.0",
+          "capabilities": [
+            "email-account.mail.read",
+            "email-account.provider.read"
+          ],
+          "network_hosts": [],
+          "sockets": [
+            "imap.gmail.com:993",
+            "imap.mail.me.com:993",
+            "imap.mail.yahoo.com:993",
+            "imap.fastmail.com:993",
+            "outlook.office365.com:993"
+          ],
+          "auth_kind": "basic",
+          "scopes": [],
+          "expose_credential": true,
+          "package": null
+        }
+      ]
     }
   ]
 }
