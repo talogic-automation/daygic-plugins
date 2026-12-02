@@ -11,12 +11,14 @@
 
 - 2026-12-02 First crates.io release prepared: MIT licence file, repository metadata, and `smith ci pack` fixed (the app's path dependencies carried a version, which broke `cargo package` when smith packed both crates at once). `CARGO_REGISTRY_TOKEN` is a repository secret.
 
+- 2026-12-02 `apps/google-calendar`: Google Calendar as a component. `calendar.event.create` (key in the private properties, `sendUpdates=none`, guests only from the Outbox edit, preview with a clash warning) and the query `calendar.freebusy.read`. The host gives the time zone (`host.time-zone()`); the plugin converts with chrono-tz. Schemas for both capabilities; the channel lists it.
+
 ## Remaining
 
 - daygic: the wasm runtime and the plugin host (ADR 0037, migration step 1), then load this component in place of the native Google Tasks slice.
 - The tests of sign-in, token refresh and revoke stay in daygic: the host owns them now.
 - Channel tool (`apps/channel-tool`): keygen, pack, index, verify. It fills each version's `package` and signs `index.json` (`index.json.sig`); Ed saves the private key as the `CHANNEL_SIGNING_KEY` secret. Until then the index is not signed, and daygic only lists from it.
-- Move Google Calendar, Gmail drafts, Google Contacts, Google Drive and the email account plugin, one PR each.
+- Move Gmail drafts, Google Contacts, Google Drive and the email account plugin, one PR each. The email account plugin needs sockets in the WIT world first.
 
 ## Key decisions
 

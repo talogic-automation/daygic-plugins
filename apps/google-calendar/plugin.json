@@ -1,0 +1,36 @@
+{
+  "id": "google-calendar",
+  "name": "Google Calendar",
+  "version": "0.0.0",
+  "publisher": "talogic",
+  "api": "daygic:plugin@0.1.0",
+  "capabilities": ["calendar.event.create", "calendar.freebusy.read"],
+  "auth": {
+    "kind": "oauth2-pkce",
+    "preset": "google",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar.events",
+      "https://www.googleapis.com/auth/calendar.freebusy"
+    ],
+    "inject": {
+      "hosts": ["www.googleapis.com"],
+      "header": "Authorization",
+      "format": "Bearer {token}"
+    }
+  },
+  "network_hosts": ["www.googleapis.com"],
+  "sockets": [],
+  "settings_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "calendarId": {
+        "type": "string",
+        "title": "Calendar",
+        "description": "The calendar events go to.",
+        "default": "primary"
+      }
+    }
+  },
+  "writes_to_others": ["calendar.event.create"]
+}

@@ -15,11 +15,47 @@
         {
           "version": "0.0.0",
           "api": "daygic:plugin@0.1.0",
-          "capabilities": ["tasks.create", "tasks.complete", "google-tasks.lists.read"],
-          "network_hosts": ["tasks.googleapis.com"],
+          "capabilities": [
+            "tasks.create",
+            "tasks.complete",
+            "google-tasks.lists.read"
+          ],
+          "network_hosts": [
+            "tasks.googleapis.com"
+          ],
           "sockets": [],
           "auth_kind": "oauth2-pkce",
-          "scopes": ["https://www.googleapis.com/auth/tasks"],
+          "scopes": [
+            "https://www.googleapis.com/auth/tasks"
+          ],
+          "expose_credential": false,
+          "package": null
+        }
+      ]
+    },
+    {
+      "id": "google-calendar",
+      "name": "Google Calendar",
+      "publisher": "talogic",
+      "description": "Adds the events from your day to Google Calendar, after you approve each one. It never sends an invitation, and it warns when you are busy then.",
+      "homepage": "https://github.com/talogic-automation/daygic-plugins/tree/main/apps/google-calendar",
+      "versions": [
+        {
+          "version": "0.0.0",
+          "api": "daygic:plugin@0.1.0",
+          "capabilities": [
+            "calendar.event.create",
+            "calendar.freebusy.read"
+          ],
+          "network_hosts": [
+            "www.googleapis.com"
+          ],
+          "sockets": [],
+          "auth_kind": "oauth2-pkce",
+          "scopes": [
+            "https://www.googleapis.com/auth/calendar.events",
+            "https://www.googleapis.com/auth/calendar.freebusy"
+          ],
           "expose_credential": false,
           "package": null
         }
