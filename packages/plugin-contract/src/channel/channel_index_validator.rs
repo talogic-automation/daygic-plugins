@@ -63,9 +63,18 @@ mod tests {
                 serde_json::to_value(&manifest.sockets).unwrap()
             );
             assert_eq!(listed["auth_kind"], auth["kind"]);
+            let mut scopes: Vec<Value> = auth
+                .get("scopes")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            for optional in auth["optional_scopes"].as_array().into_iter().flatten() {
+                scopes.extend(optional["scopes"].as_array().cloned().unwrap_or_default());
+            }
             assert_eq!(
                 listed["scopes"],
-                auth.get("scopes").cloned().unwrap_or(json!([]))
+                json!(scopes),
+                "every scope it may ask for"
             );
             assert_eq!(
                 listed["expose_credential"],
