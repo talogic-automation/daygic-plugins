@@ -4,10 +4,11 @@ use daygic_plugin_sdk::world::{host, ActionError, ActionPreview, ActionRequest, 
 use serde::de::DeserializeOwned;
 
 use super::check_login_use_case::check_login;
+use super::choose_server_use_case::{server_of, server_setting};
 use super::mail_credential_contract::{MailCredential, MailQuery};
 use super::read_mail_use_case::read_mail;
 use super::read_provider_use_case::read_provider;
-use crate::integrations::imap::{connect, provider_for};
+use crate::integrations::imap::connect;
 
 /// The mail page query.
 const MAIL_READ: &str = "email-account.mail.read";
@@ -30,21 +31,13 @@ fn credential() -> Result<MailCredential, String> {
     serde_json::from_str(&text).map_err(|error| format!("the credential is not valid: {error}"))
 }
 
-fn server_of(address: &str) -> Result<(String, u16), String> {
-    let provider = provider_for(address).ok_or("the address has no domain")?;
-    if !provider.supported {
-        return Err(format!(
-            "{} needs its own sign-in, which comes later",
-            provider.name
-        ));
-    }
-    if !SERVERS.contains(&format!("{}:{}", provider.host, provider.port).as_str()) {
-        return Err(format!(
-            "{} is not one of the servers this plugin may reach yet",
-            provider.host
-        ));
-    }
-    Ok((provider.host, provider.port))
+/// The server for `address`: a known one, or the one typed in the settings.
+fn server(address: &str) -> Result<(String, u16), String> {
+    server_of(
+        address,
+        &SERVERS,
+        server_setting(&host::settings_json()).as_deref(),
+    )
 }
 
 fn query_of<T: DeserializeOwned>(capability: &str, input_json: &str) -> Result<T, ActionError> {
@@ -59,7 +52,7 @@ pub struct EmailAccountPlugin;
 impl Guest for EmailAccountPlugin {
     fn connect() -> Result<(), String> {
         let credential = credential()?;
-        let (host, port) = server_of(&credential.username)?;
+        let (host, port) = server(&credential.username)?;
         check_login(|| connect(&host, port), &credential)
     }
 
@@ -97,11 +90,14 @@ impl Guest for EmailAccountPlugin {
             MAIL_READ => {
                 let query: MailQuery = query_of(&capability, &input_json)?;
                 let credential = credential().map_err(ActionError::Permanent)?;
-                let (host, port) =
-                    server_of(&credential.username).map_err(ActionError::Permanent)?;
+                let (host, port) = server(&credential.username).map_err(ActionError::Permanent)?;
                 read_mail(|| connect(&host, port), &credential, &query)
             }
-            PROVIDER_READ => read_provider(&query_of(&capability, &input_json)?, &SERVERS),
+            PROVIDER_READ => read_provider(
+                &query_of(&capability, &input_json)?,
+                &SERVERS,
+                server_setting(&host::settings_json()).as_deref(),
+            ),
             other => Err(ActionError::Permanent(format!(
                 "the email account cannot answer {other}"
             ))),
@@ -124,7 +120,12 @@ mod tests {
         assert_eq!(capabilities, [MAIL_READ, PROVIDER_READ]);
         assert!(manifest.network_hosts.is_empty(), "no HTTP at all");
         let sockets: Vec<&str> = manifest.sockets.iter().map(|s| s.as_str()).collect();
-        assert_eq!(sockets, SERVERS);
+        assert_eq!(&sockets[..SERVERS.len()], SERVERS);
+        assert_eq!(
+            sockets[SERVERS.len()..],
+            ["{server}:993"],
+            "the server typed in the settings"
+        );
         let auth = serde_json::to_value(&manifest.auth).unwrap();
         assert_eq!(auth["kind"], json!("basic"));
         assert_eq!(
@@ -132,19 +133,5 @@ mod tests {
             json!(true),
             "IMAP carries the password"
         );
-    }
-
-    #[test]
-    fn only_known_servers_are_reached() {
-        assert_eq!(
-            server_of("ed@gmail.com"),
-            Ok(("imap.gmail.com".to_string(), 993))
-        );
-        assert!(server_of("ed@example.test")
-            .unwrap_err()
-            .contains("not one of the servers"));
-        assert!(server_of("ed@outlook.com")
-            .unwrap_err()
-            .contains("own sign-in"));
     }
 }

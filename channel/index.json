@@ -168,7 +168,8 @@
             "imap.mail.me.com:993",
             "imap.mail.yahoo.com:993",
             "imap.fastmail.com:993",
-            "outlook.office365.com:993"
+            "outlook.office365.com:993",
+            "{server}:993"
           ],
           "auth_kind": "basic",
           "scopes": [],

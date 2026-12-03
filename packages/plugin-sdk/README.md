@@ -13,6 +13,6 @@ Send HTTP with `daygic_plugin_sdk::http::WasiHttp`, and read replies with `read_
 
 The host gives the person's time zone with `host::time_zone()`, an IANA name: local times in payloads are in that zone.
 
-A plugin that speaks another protocol over TLS (IMAP, SMTP) opens a connection with `tls::connect_tls(host, port)`. It gets a `Read + Write` stream; the host checks the certificate and allows only the manifest's `sockets`.
+A plugin that speaks another protocol over TLS (IMAP, SMTP) opens a connection with `tls::connect_tls(host, port)`. It gets a `Read + Write` stream; the host checks the certificate and allows only the manifest's `sockets`. A socket `{<setting>}:<port>` takes its host from a string setting the person types, such as an IMAP server on their own domain.
 
 Plugin logic takes `&impl HttpSend`, so native tests can pass `testing::FakeHttp` (feature `testing`). Host calls such as `host::settings_json()` work only inside daygic: call them in the handler, not in tested code.

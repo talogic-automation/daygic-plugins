@@ -53,8 +53,21 @@
     "imap.mail.me.com:993",
     "imap.mail.yahoo.com:993",
     "imap.fastmail.com:993",
-    "outlook.office365.com:993"
+    "outlook.office365.com:993",
+    "{server}:993"
   ],
-  "settings_schema": { "type": "object", "additionalProperties": false, "properties": {} },
+  "settings_schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "server": {
+        "type": "string",
+        "title": "IMAP server",
+        "description": "Only for an address on your own domain: the IMAP server your provider gives, such as mail.example.com. The plugin connects to it on port 993 with TLS.",
+        "pattern": "^[A-Za-z0-9.-]+$",
+        "maxLength": 253
+      }
+    }
+  },
   "writes_to_others": []
 }
