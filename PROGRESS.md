@@ -29,4 +29,7 @@
 
 ## Remaining
 
-- A backup of the talogic channel signing key (who holds it).
+- Check every plugin in the running daygic app on a real account (talogic-automation/daygic#92).
+- A backup of the talogic channel signing key, and its rotation plan (talogic-automation/daygic#93).
+- The email account: more than one account (#17).
+- New plugins: Slack, Teams, Jira, Confluence and Git (#18); Telegram and Bluesky (#19); the WhatsApp, Facebook, Instagram and X APIs (#20); Steam and GOG (#21).
