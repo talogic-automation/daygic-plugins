@@ -23,19 +23,10 @@
 
 - 2026-12-02 `apps/channel-tool`: keygen, pack (a signed `<id>-<version>.daygic-plugin`: plugin.json with the release version, the component, an Ed25519 signature over the SHA-256 of both), set-package, sign-index and verify. Each plugin app releases with smith (`<app>@<version>`, a GitHub Release with its package from `smith ci assets`). The `channel` workflow publishes the signed index, the public key and the schemas on GitHub Pages after each ci run on main. The public key is `channel/keys/talogic.pub`; the private key is only the `CHANNEL_SIGNING_KEY` secret.
 
+- 2026-12-03 The email account reaches an address on the person's own domain: the setting `server` and the socket `{server}:993`. A socket `{<setting>}:<port>` takes its host from a string setting the person types; `validate_manifest` checks that the setting exists and is a string. The provider query reports such a server as allowed once it is set.
+
+- 2026-12-03 daygic runs every plugin in its plugin host (daygic PRs 87 to 91): the native slices are gone, and daygic reads the channel from GitHub Pages and checks each index and package.
+
 ## Remaining
 
-- daygic: the wasm runtime and the plugin host (ADR 0037, migration step 1), then load this component in place of the native Google Tasks slice.
-- The tests of sign-in, token refresh and revoke stay in daygic: the host owns them now.
-- daygic: read the channel from GitHub Pages, check `index.json.sig` against the talogic public key, and check each package before install.
-- Email account: a custom domain (`imap.<domain>`) is not in the static `sockets` list. Let the manifest take a socket from a setting, shown at consent, then allow it.
-
-## Key decisions
-
-- WIT for the calls, JSON Schema for the data in them (ADR 0037 in daygic).
-- The host signs in and adds the token to each request; a plugin never holds a token. The host also retries once after a 401, so a 401 in a plugin is permanent.
-- A plugin's logic takes `&impl HttpSend`; only the handler calls the host (`settings_json`), so native tests run without daygic.
-- One sign-in engine in the host, described by the manifest; no connector per platform. A plugin reads a credential only with `expose_to_plugin`, and the install screen warns about it.
-- typify types do not check every schema rule (`minItems`), so the host and the channel tool run `validate_manifest`. Plugins build the contract without the `validate` feature.
-- The contract and the SDK are published on crates.io from `main` by `smith ci release`. Apps never carry a `version` on their path dependencies.
-- `wit-bindgen` and `waki` need no `cargo-component` and no WASI WIT files in the repository.
+- A backup of the talogic channel signing key (who holds it).

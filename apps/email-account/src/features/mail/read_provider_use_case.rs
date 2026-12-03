@@ -3,6 +3,7 @@
 use daygic_plugin_sdk::world::ActionError;
 use serde_json::json;
 
+use super::choose_server_use_case::SETTING_PORT;
 use super::mail_credential_contract::ProviderQuery;
 use crate::integrations::imap::provider_for;
 
@@ -12,7 +13,9 @@ use crate::integrations::imap::provider_for;
 /// # Parameters
 ///
 /// - `query`: the address.
-/// - `allowed`: the `host:port` pairs in the manifest's `sockets`.
+/// - `allowed`: the fixed `host:port` pairs in the manifest's `sockets`.
+/// - `server`: the IMAP server the person typed in the settings, for an address on their own
+///   domain.
 ///
 /// # Returns
 ///
@@ -22,11 +25,22 @@ use crate::integrations::imap::provider_for;
 /// # Errors
 ///
 /// None today; the result type matches the other queries.
-pub fn read_provider(query: &ProviderQuery, allowed: &[&str]) -> Result<String, ActionError> {
-    let provider = provider_for(&query.address);
-    let reachable = provider.as_ref().is_some_and(|provider| {
+pub fn read_provider(
+    query: &ProviderQuery,
+    allowed: &[&str],
+    server: Option<&str>,
+) -> Result<String, ActionError> {
+    let mut provider = provider_for(&query.address);
+    let mut reachable = provider.as_ref().is_some_and(|provider| {
         allowed.contains(&format!("{}:{}", provider.host, provider.port).as_str())
     });
+    if let (Some(found), Some(server)) = (provider.as_mut(), server) {
+        if !reachable && found.supported {
+            found.host = server.to_string();
+            found.port = SETTING_PORT;
+            reachable = true;
+        }
+    }
     Ok(json!({ "provider": provider, "allowed": reachable }).to_string())
 }
 
@@ -44,6 +58,7 @@ mod tests {
                     address: "ed@gmail.com".into(),
                 },
                 &allowed,
+                None,
             )
             .unwrap(),
         )
@@ -56,11 +71,30 @@ mod tests {
                     address: "ed@example.test".into(),
                 },
                 &allowed,
+                None,
             )
             .unwrap(),
         )
         .unwrap();
         assert_eq!(custom["provider"]["host"], json!("imap.example.test"));
         assert_eq!(custom["allowed"], json!(false));
+    }
+
+    #[test]
+    fn an_own_domain_is_allowed_with_the_server_in_the_settings() {
+        let custom: Value = serde_json::from_str(
+            &read_provider(
+                &ProviderQuery {
+                    address: "ed@example.test".into(),
+                },
+                &["imap.gmail.com:993"],
+                Some("mail.example.test"),
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(custom["provider"]["host"], json!("mail.example.test"));
+        assert_eq!(custom["provider"]["port"], json!(993));
+        assert_eq!(custom["allowed"], json!(true));
     }
 }

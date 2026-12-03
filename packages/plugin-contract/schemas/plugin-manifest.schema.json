@@ -112,7 +112,7 @@
       "type": "array",
       "items": { "type": "string", "pattern": "^[^:]+:[0-9]+$" },
       "default": [],
-      "description": "Raw socket targets as host:port (IMAP, SMTP)."
+      "description": "Raw socket targets as host:port (IMAP, SMTP). {<setting>}:port takes the host from a string setting the person types, such as an IMAP server on their own domain."
     },
     "settings_schema": {
       "type": "object",

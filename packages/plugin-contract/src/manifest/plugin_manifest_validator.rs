@@ -21,7 +21,30 @@ use crate::schema_check::check_against;
 /// Returns each rule the manifest breaks, as `<path>: <why>`.
 pub fn validate_manifest(manifest: &Value) -> Result<PluginManifest, Vec<String>> {
     check_against(MANIFEST_SCHEMA, manifest)?;
+    check_setting_sockets(manifest)?;
     serde_json::from_value(manifest.clone()).map_err(|error| vec![error.to_string()])
+}
+
+/// Checks each socket that takes its host from a setting (`{<setting>}:<port>`): the setting
+/// must be a string property of `settings_schema`, so the person types the server.
+fn check_setting_sockets(manifest: &Value) -> Result<(), Vec<String>> {
+    let broken: Vec<String> = manifest["sockets"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter_map(|socket| {
+            let name = socket.strip_prefix('{')?.split_once("}:")?.0;
+            let property = &manifest["settings_schema"]["properties"][name];
+            (property["type"] != "string")
+                .then(|| format!("/sockets: {socket} names {name}, which is not a string setting"))
+        })
+        .collect();
+    if broken.is_empty() {
+        Ok(())
+    } else {
+        Err(broken)
+    }
 }
 
 #[cfg(test)]
@@ -40,6 +63,22 @@ mod tests {
             "auth": auth,
             "network_hosts": ["api.example.com", "imap.example.com"]
         }))
+    }
+
+    #[test]
+    fn a_socket_from_a_setting_needs_a_string_setting() {
+        let manifest = |settings: Value| {
+            json!({
+                "id": "example", "name": "Example", "version": "1.0.0", "publisher": "someone",
+                "api": "daygic:plugin@0.1.0", "capabilities": ["tasks.create"],
+                "auth": { "kind": "none" }, "network_hosts": [],
+                "sockets": ["imap.example.com:993", "{server}:993"],
+                "settings_schema": { "type": "object", "properties": settings }
+            })
+        };
+        validate_manifest(&manifest(json!({ "server": { "type": "string" } }))).unwrap();
+        let missing = validate_manifest(&manifest(json!({}))).unwrap_err();
+        assert!(missing[0].contains("not a string setting"), "{missing:?}");
     }
 
     #[test]
