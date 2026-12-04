@@ -166,6 +166,30 @@ impl<'a, H: HttpSend> TasksApi<'a, H> {
         task_of(&reply)
     }
 
+    /// The status of a task: `needsAction` or `completed`.
+    ///
+    /// # Parameters
+    ///
+    /// - `list`: the list id.
+    /// - `task`: the task id.
+    ///
+    /// # Returns
+    ///
+    /// The status, as Google Tasks gives it.
+    ///
+    /// # Errors
+    ///
+    /// Returns an [`ActionError`] as the Outbox reads it.
+    pub fn status(&self, list: &str, task: &str) -> Result<String, ActionError> {
+        let path = format!("/lists/{}/tasks/{}", encode(list), encode(task));
+        let reply = self.call(HttpMethod::Get, &path, None)?;
+        reply
+            .get("status")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+            .ok_or_else(|| ActionError::Permanent("Google Tasks gave no task status".into()))
+    }
+
     /// Deletes a task.
     ///
     /// # Parameters

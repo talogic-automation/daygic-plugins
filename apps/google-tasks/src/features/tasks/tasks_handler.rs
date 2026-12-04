@@ -7,6 +7,7 @@ use serde::Deserialize;
 use super::complete_task_use_case::complete_task;
 use super::create_task_use_case::create_task;
 use super::read_task_lists_use_case::read_task_lists;
+use super::read_task_status_use_case::{read_task_status, StatusQuery};
 use super::task_action_model::TaskAction;
 use super::task_payload_validator::read_action;
 use super::task_preview_mapper::preview;
@@ -14,6 +15,9 @@ use super::undo_task_use_case::undo_task;
 
 /// The query for the default list setting.
 const LISTS_READ: &str = "google-tasks.lists.read";
+
+/// The query for the status of the tasks daygic made.
+const STATUS_READ: &str = "google-tasks.tasks.status";
 
 /// The plugin settings, as `plugin.json` declares them.
 #[derive(Debug, Default, Deserialize)]
@@ -72,13 +76,19 @@ impl Guest for GoogleTasksPlugin {
         undo_task(&WasiHttp, &read, &external_id).map_err(describe)
     }
 
-    fn query(capability: String, _input_json: String) -> Result<String, ActionError> {
-        if capability != LISTS_READ {
-            return Err(ActionError::Permanent(format!(
+    fn query(capability: String, input_json: String) -> Result<String, ActionError> {
+        match capability.as_str() {
+            LISTS_READ => read_task_lists(&WasiHttp),
+            STATUS_READ => {
+                let query: StatusQuery = serde_json::from_str(&input_json).map_err(|error| {
+                    ActionError::Permanent(format!("the status query is not valid: {error}"))
+                })?;
+                read_task_status(&WasiHttp, &query)
+            }
+            _ => Err(ActionError::Permanent(format!(
                 "Google Tasks cannot answer {capability}"
-            )));
+            ))),
         }
-        read_task_lists(&WasiHttp)
     }
 }
 
@@ -93,8 +103,12 @@ mod tests {
         let manifest: PluginManifest = validate_manifest(&json).unwrap();
         assert_eq!(manifest.version.as_str(), env!("CARGO_PKG_VERSION"));
         let capabilities: Vec<&str> = manifest.capabilities.iter().map(|c| c.as_str()).collect();
-        assert_eq!(capabilities, ["tasks.create", "tasks.complete", LISTS_READ]);
+        assert_eq!(
+            capabilities,
+            ["tasks.create", "tasks.complete", LISTS_READ, STATUS_READ]
+        );
         assert!(manifest.own_capabilities.contains_key(LISTS_READ));
+        assert!(manifest.own_capabilities.contains_key(STATUS_READ));
         assert_eq!(manifest.network_hosts, ["tasks.googleapis.com"]);
         let auth = serde_json::to_value(&manifest.auth).unwrap();
         assert_eq!(

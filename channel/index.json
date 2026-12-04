@@ -18,7 +18,8 @@
           "capabilities": [
             "tasks.create",
             "tasks.complete",
-            "google-tasks.lists.read"
+            "google-tasks.lists.read",
+            "google-tasks.tasks.status"
           ],
           "network_hosts": [
             "tasks.googleapis.com"

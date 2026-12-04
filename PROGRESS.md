@@ -27,6 +27,8 @@
 
 - 2026-12-03 daygic runs every plugin in its plugin host (daygic PRs 87 to 91): the native slices are gone, and daygic reads the channel from GitHub Pages and checks each index and package.
 
+- 2026-12-04 Google Tasks answers `google-tasks.tasks.status`: the status of up to 40 tasks daygic made (`needsAction`, `completed`, or `missing`), read only, so a task completed or opened again in Google Tasks follows in daygic (talogic-automation/daygic#113).
+
 ## Remaining
 
 - Check every plugin in the running daygic app on a real account (talogic-automation/daygic#92).
