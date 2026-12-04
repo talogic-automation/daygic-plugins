@@ -7,7 +7,8 @@
   "capabilities": [
     "tasks.create",
     "tasks.complete",
-    "google-tasks.lists.read"
+    "google-tasks.lists.read",
+    "google-tasks.tasks.status"
   ],
   "own_capabilities": {
     "google-tasks.lists.read": {
@@ -37,6 +38,38 @@
                 "title": {
                   "type": "string"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "google-tasks.tasks.status": {
+      "kind": "query",
+      "payload_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["taskIds"],
+        "properties": {
+          "taskIds": {
+            "type": "array",
+            "maxItems": 40,
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      },
+      "answer_schema": {
+        "type": "object",
+        "required": ["tasks"],
+        "properties": {
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "status"],
+              "properties": {
+                "id": { "type": "string" },
+                "status": { "enum": ["needsAction", "completed", "missing"] }
               }
             }
           }
