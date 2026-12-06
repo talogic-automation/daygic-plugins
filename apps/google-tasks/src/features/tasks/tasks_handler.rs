@@ -95,12 +95,13 @@ impl Guest for GoogleTasksPlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use daygic_plugin_contract::manifest::{validate_manifest, PluginManifest};
+    use daygic_plugin_contract::manifest::{check_owners, validate_manifest, PluginManifest};
 
     #[test]
     fn the_manifest_matches_the_crate_and_lists_each_capability() {
         let json = serde_json::from_str(include_str!("../../../plugin.json")).unwrap();
         let manifest: PluginManifest = validate_manifest(&json).unwrap();
+        check_owners(&json).unwrap();
         assert_eq!(manifest.version.as_str(), env!("CARGO_PKG_VERSION"));
         let capabilities: Vec<&str> = manifest.capabilities.iter().map(|c| c.as_str()).collect();
         assert_eq!(

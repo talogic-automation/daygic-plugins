@@ -97,13 +97,14 @@ impl Guest for GoogleDrivePlugin {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use daygic_plugin_contract::manifest::{validate_manifest, PluginManifest};
+    use daygic_plugin_contract::manifest::{check_owners, validate_manifest, PluginManifest};
     use serde_json::json;
 
     #[test]
     fn the_manifest_lists_each_capability_and_never_a_delete() {
         let manifest_json = serde_json::from_str(include_str!("../../../plugin.json")).unwrap();
         let manifest: PluginManifest = validate_manifest(&manifest_json).unwrap();
+        check_owners(&manifest_json).unwrap();
         assert_eq!(manifest.version.as_str(), env!("CARGO_PKG_VERSION"));
         let capabilities: Vec<&str> = manifest.capabilities.iter().map(|c| c.as_str()).collect();
         assert_eq!(

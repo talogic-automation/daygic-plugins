@@ -10,5 +10,5 @@
     "name": { "type": "string", "minLength": 1, "maxLength": 1024, "title": "Name" },
     "email": { "type": "string", "maxLength": 320, "format": "email", "title": "Email" }
   },
-  "x-daygic": { "kind": "action", "version": 1, "writes_to_others": false }
+  "x-daygic": { "kind": "action", "owner": "vicagic", "version": 1, "writes_to_others": false }
 }

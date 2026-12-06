@@ -25,5 +25,5 @@
       "description": "The list, when the task id does not name it."
     }
   },
-  "x-daygic": { "kind": "action", "version": 1, "writes_to_others": false }
+  "x-daygic": { "kind": "action", "owner": "vicagic", "version": 1, "writes_to_others": false }
 }

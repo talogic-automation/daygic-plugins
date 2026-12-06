@@ -3,7 +3,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use daygic_plugin_contract::manifest::validate_manifest;
+use daygic_plugin_contract::manifest::{check_owners, validate_manifest};
 use daygic_plugin_contract::signature::{is_component, package_message, sha256_hex};
 use ed25519_dalek::SigningKey;
 use serde_json::Value;
@@ -55,6 +55,7 @@ pub fn pack_plugin(
         manifest["version"] = Value::String(version.to_string());
     }
     let checked = validate_manifest(&manifest).map_err(|broken| broken.join("; "))?;
+    check_owners(&manifest).map_err(|broken| broken.join("; "))?;
     let wasm_bytes = fs::read(wasm).map_err(|error| format!("{}: {error}", wasm.display()))?;
     if !is_component(&wasm_bytes) {
         return Err(format!("{} is not a WebAssembly component", wasm.display()));

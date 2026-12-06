@@ -47,6 +47,32 @@ fn check_setting_sockets(manifest: &Value) -> Result<(), Vec<String>> {
     }
 }
 
+/// Checks that each of the manifest's own capabilities names its owner (daygic ADR 0044).
+/// The host accepts a package without owners, made before owners existed, but the channel
+/// tool packs no new package without them.
+///
+/// # Parameters
+///
+/// - `manifest`: the `plugin.json` content as JSON.
+///
+/// # Errors
+///
+/// Returns each own capability without an owner, as `<path>: <why>`.
+pub fn check_owners(manifest: &Value) -> Result<(), Vec<String>> {
+    let broken: Vec<String> = manifest["own_capabilities"]
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter(|(_, capability)| capability["owner"].as_str().is_none())
+        .map(|(name, _)| format!("/own_capabilities/{name}: give its owner, daygic or vicagic"))
+        .collect();
+    if broken.is_empty() {
+        Ok(())
+    } else {
+        Err(broken)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -171,5 +197,24 @@ mod tests {
             broken.iter().any(|why| why.starts_with("/id:")),
             "{broken:?}"
         );
+    }
+
+    #[test]
+    fn a_new_package_names_the_owner_of_each_own_capability() {
+        let mut manifest = json!({
+            "own_capabilities": {
+                "example.history.read": { "kind": "query", "owner": "daygic", "payload_schema": {} },
+                "example.items.read": { "kind": "query", "payload_schema": {} }
+            }
+        });
+        assert_eq!(
+            check_owners(&manifest),
+            Err(vec![
+                "/own_capabilities/example.items.read: give its owner, daygic or vicagic".to_string()
+            ])
+        );
+        manifest["own_capabilities"]["example.items.read"]["owner"] = json!("vicagic");
+        assert_eq!(check_owners(&manifest), Ok(()));
+        assert_eq!(check_owners(&json!({})), Ok(()));
     }
 }
