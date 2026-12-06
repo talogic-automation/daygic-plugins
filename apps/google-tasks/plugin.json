@@ -13,6 +13,7 @@
   "own_capabilities": {
     "google-tasks.lists.read": {
       "kind": "query",
+      "owner": "vicagic",
       "payload_schema": {
         "type": "object",
         "additionalProperties": false
@@ -46,6 +47,7 @@
     },
     "google-tasks.tasks.status": {
       "kind": "query",
+      "owner": "daygic",
       "payload_schema": {
         "type": "object",
         "additionalProperties": false,

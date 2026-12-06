@@ -29,6 +29,8 @@
 
 - 2026-12-04 Google Tasks answers `google-tasks.tasks.status`: the status of up to 40 tasks daygic made (`needsAction`, `completed`, or `missing`), read only, so a task completed or opened again in Google Tasks follows in daygic (talogic-automation/daygic#113).
 
+- 2026-12-06 Capability owners (daygic ADR 0044, talogic-automation/daygic#154): `x-daygic.owner` in each standard schema (all `vicagic`), `owner` in `own_capabilities` (history and provider reads and the task status are `daygic`, the task lists are `vicagic`), `CapabilityOwner`, `standard_owner`, `own_capability_owner`, and `check_owners`, which the channel tool runs before it packs.
+
 ## Remaining
 
 - Check every plugin in the running daygic app on a real account (talogic-automation/daygic#92).

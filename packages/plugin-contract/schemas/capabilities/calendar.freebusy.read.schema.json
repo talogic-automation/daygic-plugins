@@ -24,6 +24,7 @@
   },
   "x-daygic": {
     "kind": "query",
+    "owner": "vicagic",
     "version": 1,
     "writes_to_others": false,
     "answer": {

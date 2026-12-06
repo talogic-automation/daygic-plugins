@@ -7,4 +7,4 @@ mod plugin_manifest_validator;
 
 pub use plugin_manifest_contract::{PluginManifest, MANIFEST_SCHEMA};
 #[cfg(feature = "validate")]
-pub use plugin_manifest_validator::validate_manifest;
+pub use plugin_manifest_validator::{check_owners, validate_manifest};

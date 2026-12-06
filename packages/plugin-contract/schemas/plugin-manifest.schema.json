@@ -173,6 +173,10 @@
       "required": ["kind", "payload_schema"],
       "properties": {
         "kind": { "enum": ["action", "query"] },
+        "owner": {
+          "enum": ["daygic", "vicagic"],
+          "description": "Who may call it: daygic for reads that build context, vicagic for actions and lookups (daygic ADR 0044). New packages must give it; the channel tool refuses a package without it."
+        },
         "payload_schema": { "type": "object" },
         "answer_schema": { "type": "object" }
       }

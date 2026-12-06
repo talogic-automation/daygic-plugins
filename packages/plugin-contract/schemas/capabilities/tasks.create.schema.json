@@ -30,5 +30,5 @@
       "description": "The list in the other app. Without it, the plugin's default list."
     }
   },
-  "x-daygic": { "kind": "action", "version": 1, "writes_to_others": false }
+  "x-daygic": { "kind": "action", "owner": "vicagic", "version": 1, "writes_to_others": false }
 }

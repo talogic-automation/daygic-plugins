@@ -17,6 +17,7 @@
   "own_capabilities": {
     "google-drive.history.read": {
       "kind": "query",
+      "owner": "daygic",
       "payload_schema": {
         "type": "object",
         "additionalProperties": false,

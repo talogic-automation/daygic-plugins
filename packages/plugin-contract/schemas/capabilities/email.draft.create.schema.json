@@ -17,5 +17,5 @@
     "subject": { "type": "string", "maxLength": 998, "title": "Subject" },
     "body": { "type": "string", "maxLength": 100000, "title": "Body", "description": "Plain text." }
   },
-  "x-daygic": { "kind": "action", "version": 1, "writes_to_others": true }
+  "x-daygic": { "kind": "action", "owner": "vicagic", "version": 1, "writes_to_others": true }
 }
